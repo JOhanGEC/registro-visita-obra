@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Visita Técnica de Obra v3.2</title>
+<title>Visita Técnica de Obra v3.3b</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Open+Sans:wght@400;600&family=Bebas+Neue&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{ --rojo:#c62828; --rojo-oscuro:#a31515; --rojo-sutil:rgba(198,40,40,0.07); --gris:#757575; --fondo:#f5f5f5; }
@@ -790,7 +790,7 @@ button:active { transform:translateY(0); }
   </div>
 
   <!-- Badge versión -->
-  <div id="loginVersionBadge">v3.2</div>
+  <div id="loginVersionBadge">v3.3b</div>
 
   <!-- Panel lateral de login -->
   <div id="loginPanel">
@@ -810,7 +810,7 @@ button:active { transform:translateY(0); }
       </div>
       <div class="logo-text">
         <div class="logo-text-main">Dirección de Bienes</div>
-        <div class="logo-text-sub">Sistema de Visita Técnica · v3.2 · 2026</div>
+        <div class="logo-text-sub">Sistema de Visita Técnica · v3.3b · 2026</div>
       </div>
     </div>
 
@@ -1274,6 +1274,88 @@ document.addEventListener("DOMContentLoaded", function() {
   var avanceFisicoActual = 0;
   var coordsProyecto = ''; // Coordenadas GPS del proyecto (lat,lng)
 
+  // ── Normalizar texto pegado sin espacios (copiado de PDF/Word escaneado) ──
+  // Aplica en textarea al guardar, al editar, al cargar JSON/ZIP y en el PDF renderer
+  var _dictNorm = [
+    ['Sereiter','Se reiter'],
+    ['desdelavisita','desde la visita'],['visitatécnica','visita técnica'],['técnicadel','técnica del'],
+    ['demarzode','de marzo de'],['deabrilde','de abril de'],['demayode','de mayo de'],['defebrerode','de febrero de'],
+    ['yenlos','y en los'],['requerimientosefectuados','requerimientos efectuados'],
+    ['mediantevisitas','mediante visitas'],['yoficiosde','y oficios de'],['oficiosde','oficios de'],
+    ['asícomoen','así como en'],['asícomo','así como'],
+    ['relacionadoscon','relacionados con'],['conlafalta','con la falta'],['faltade','falta de'],
+    ['soportestécnicos','soportes técnicos'],['técnicosydocumentales','técnicos y documentales'],
+    ['ydocumentales','y documentales'],['documentalesquepermitan','documentales que permitan'],
+    ['quepermitan','que permitan'],['verificarelsumi','verificar el sumi'],['elsuministro','el suministro'],
+    ['trazabilidadyrealización','trazabilidad y realización'],['ytrazabilidad','y trazabilidad'],
+    ['yrealizaciónde','y realización de'],['realizaciónde','realización de'],
+    ['pruebasFAT','pruebas FAT'],['losequipos','los equipos'],['equiposasociados','equipos asociados'],
+    ['asociadosala','asociados a la'],['alainfraestructura','a la infraestructura'],
+    ['infraestructuraeléctrica','infraestructura eléctrica'],['eléctricadel','eléctrica del'],['delproyecto','del proyecto'],
+    ['requeridasinicialmente','requeridas inicialmente'],['inicialmentemediante','inicialmente mediante'],
+    ['medianteoficio','mediante oficio'],['durantelavisita','durante la visita'],
+    ['adelantadael','adelantada el'],['persistenlas','persisten las'],['lascondiciones','las condiciones'],
+    ['condicionespreviamente','condiciones previamente'],['previamenteobservadas','previamente observadas'],
+    ['evidenciándoseque','evidenciándose que'],['semantienenparcialmente','se mantienen parcialmente'],
+    ['parcialmenteinstaladas','parcialmente instaladas'],['instaladaslasceldasde','instaladas las celdas de'],
+    ['lasceldasde','las celdas de'],['celdasdemedia','celdas de media'],['mediatensión','media tensión'],
+    ['alaceldadel','a la celda del'],['celdadeltransformador','celda del transformador'],
+    ['yceldadel','y celda del'],['celdadelgrupo','celda del grupo'],['grupodemedida','grupo de medida'],
+    ['noseevidencian','no se evidencian'],['frentesactivos','frentes activos'],['activosdetrabajo','activos de trabajo'],
+    ['alaculminación','a la culminación'],['culminacióndela','culminación de la'],['delainfraestructura','de la infraestructura'],
+    ['nisecuenta','ni se cuenta'],['cuentaaún','cuenta aún'],['aúnconla','aún con la'],
+    ['conlainstalación','con la instalación'],['instalacióndela','instalación de la'],
+    ['delapuerta','de la puerta'],['puertadeacceso','puerta de acceso'],
+    ['ejecucióndeacom','ejecución de acom'],['acometidaseléctricas','acometidas eléctricas'],
+    ['situaciónque','situación que'],['continúareflejando','continúa reflejando'],['reflejandoun','reflejando un'],
+    ['unatraso','un atraso'],['atrasosignificativo','atraso significativo'],
+    ['significativofrente','significativo frente'],['frentealasobligaciones','frente a las obligaciones'],
+    ['alasobligaciones','a las obligaciones'],['obligacionescontractuales','obligaciones contractuales'],
+    ['contractualesycompromete','contractuales y compromete'],['ycompromete','y compromete'],
+    ['comprometelapuesta','compromete la puesta'],['lapuestaen','la puesta en'],['enoperación','en operación'],
+    ['operacióndela','operación de la'],['Enconsecuencia','En consecuencia'],
+    ['serequiere','se requiere'],['requierenuevamente','requiere nuevamente'],['nuevamenteala','nuevamente a la'],
+    ['alainterventoría','a la interventoría'],['interventoríainformar','interventoría informar'],
+    ['informardemanera','informar de manera'],['demanerainmediata','de manera inmediata'],
+    ['inmediataydetallada','inmediata y detallada'],['ydetallada','y detallada'],
+    ['detalladalasacciones','detallada las acciones'],['lasaccionesde','las acciones de'],
+    ['accionesdecontrol','acciones de control'],['decontrolyseguimiento','de control y seguimiento'],
+    ['yseguimiento','y seguimiento'],['seguimientoimplementadas','seguimiento implementadas'],
+    ['implementadasfrente','implementadas frente'],['frenteaestasituación','frente a esta situación'],
+    ['asícomoremitir','así como remitir'],['remitirelplan','remitir el plan'],
+    ['elplandeacción','el plan de acción'],['plandeacción','plan de acción'],
+    ['acciónactualizado','acción actualizado'],['laprogramación','la programación'],
+    ['programaciónreal','programación real'],['verificabley','verificable y'],
+    ['yajustada','y ajustada'],['ajustadadelas','ajustada de las'],
+    ['delasactividades','de las actividades'],['actividadescríticas','actividades críticas'],
+    ['críticaspendientes','críticas pendientes'],['indicandoresponsables','indicando responsables'],
+    ['fechasdecumplimiento','fechas de cumplimiento'],['ymedidascorrectivas','y medidas correctivas'],
+    ['correctivasefectivamente','correctivas efectivamente'],
+    // frases institucionales generales
+    ['medianteoficio','mediante oficio'],['mediantecomunicación','mediante comunicación'],
+    ['frenteaesta','frente a esta'],['frenteaobligaciones','frente a las obligaciones'],
+    ['deacuerdocon','de acuerdo con'],['encumplimiento','en cumplimiento'],
+    ['enelsitio','en el sitio'],['delaobra','de la obra'],['ejecuciónde','ejecución de'],
+    ['instalaciónde','instalación de'],['terminaciónde','terminación de'],['verificaciónde','verificación de'],
+    ['constataciónde','constatación de'],['levantamientode','levantamiento de'],
+  ];
+  function normalizarTexto(t){
+    if(!t || typeof t !== 'string') return t || '-';
+    // Si el texto ya tiene espacios suficientes (>6% del total), devolverlo tal cual
+    var _espacios = (t.match(/ /g)||[]).length;
+    if(_espacios / t.length > 0.06) return t.replace(/\r?\n/g, ' ').replace(/  +/g,' ').trim();
+    // Texto sin espacios: aplicar normalización completa
+    t = t.replace(/\r?\n/g, ' ');
+    _dictNorm.forEach(function(p){ t = t.split(p[0]).join(p[1]); });
+    t = t.replace(/([a-záéíóúüñ0-9])([A-ZÁÉÍÓÚÜÑ])/g, '$1 $2');
+    t = t.replace(/([.,;:])([A-ZÁÉÍÓÚÜÑa-záéíóúüñ])/g, '$1 $2');
+    t = t.replace(/([a-záéíóúüñ])([0-9])/g, '$1 $2');
+    t = t.replace(/([0-9])([a-záéíóúüñ])/g, '$1 $2');
+    t = t.replace(/\)([A-ZÁÉÍÓÚÜÑa-záéíóúüñ])/g, ') $1');
+    t = t.replace(/  +/g, ' ').trim();
+    return t;
+  }
+
   // Fechas controladas: fechaInforme puede ser modificada por Ctrl+M
   // fechaVisita = la que muestra la estampa (o PC si no se modificó)
   var _fechaInformeCustom = null;   // Date | null — null => usar new Date()
@@ -1469,7 +1551,6 @@ document.addEventListener("DOMContentLoaded", function() {
           if(datos.proyecto) nombreProyecto=datos.proyecto;
           if(datos.usuario)  usuarioActivo=datos.usuario;
           if(datos.fotosAvanceObra && Array.isArray(datos.fotosAvanceObra)) fotosAvanceObra=datos.fotosAvanceObra;
-          if(datos.requerimientos && Array.isArray(datos.requerimientos)) requerimientos=datos.requerimientos;
           // v3 campos opcionales (retrocompatible con JSONs anteriores)
           if(datos.anexosDocs && Array.isArray(datos.anexosDocs)) anexosDocs=datos.anexosDocs;
           else anexosDocs=[];
@@ -1481,12 +1562,20 @@ document.addEventListener("DOMContentLoaded", function() {
           else colaborador='';
           if(datos.colaborador3){ colaborador3=datos.colaborador3; var cc3=document.getElementById('colaborador3Input'); if(cc3) cc3.value=colaborador3; }
           else colaborador3='';
-          // retrocompatibilidad solicitud en registros
+          // retrocompatibilidad solicitud + normalizar textos con normalizarTexto()
           if(registros && Array.isArray(registros)){
-            registros.forEach(function(r){ if(!r.solicitud) r.solicitud='Nueva'; });
+            registros.forEach(function(r){
+              if(!r.solicitud) r.solicitud='Nueva';
+              if(r.observacion) r.observacion = normalizarTexto(r.observacion);
+            });
+          }
+          if(datos.requerimientos && Array.isArray(datos.requerimientos)){
+            requerimientos = datos.requerimientos.map(function(req){
+              return typeof req === 'string' ? normalizarTexto(req) : req;
+            });
           }
           if(datos.comentarioFinal) {
-            comentarioFinal = datos.comentarioFinal;
+            comentarioFinal = normalizarTexto(datos.comentarioFinal);
             var inp = document.getElementById('comentarioFinalInput');
             if(inp) inp.value = comentarioFinal;
           }
@@ -1849,7 +1938,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
   // AGREGAR OBSERVACIÓN
   document.getElementById("btnAgregar").addEventListener("click", function() {
-    var obs=document.getElementById("observacion").value.trim();
+    var obs=normalizarTexto(document.getElementById("observacion").value.trim());
     var dis=document.getElementById("disciplina").value;
     var lug=document.getElementById("lugar").value.trim();
     var res=document.getElementById("responsable").value;
@@ -2686,7 +2775,7 @@ document.addEventListener("DOMContentLoaded", function() {
   window.cambiarFoto=function(dir){ var r=registros[obsIndex]; var fotos=r.fotos||(r.foto?[r.foto]:[]); fotoIndex=Math.max(0,Math.min(fotos.length-1,fotoIndex+dir)); renderCarrusel(); };
   window.toggleEditar=function(idx){ var a=document.getElementById('editArea_'+idx); if(a) a.classList.toggle('activo'); };
   window.guardarEdicion=function(idx){
-    registros[idx].observacion=document.getElementById('editObs_'+idx).value.trim();
+    registros[idx].observacion=normalizarTexto(document.getElementById('editObs_'+idx).value.trim());
     registros[idx].disciplina=document.getElementById('editDisc_'+idx).value;
     registros[idx].lugar=document.getElementById('editLugar_'+idx).value.trim();
     registros[idx].responsable=document.getElementById('editResp_'+idx).value.trim();
@@ -2795,6 +2884,7 @@ document.addEventListener("DOMContentLoaded", function() {
     var jsPDF=window.jspdf.jsPDF;
     var doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
     var pw=210, ph=297, mB=18;
+    // normalizarTexto() usa la función global definida en el scope principal
 
     function enc(){
       doc.setFillColor(198,40,40); doc.rect(0,0,pw,9,'F');
@@ -2813,7 +2903,15 @@ document.addEventListener("DOMContentLoaded", function() {
     var paginasAnexo = fotosAvanceObra.length > 0 ? Math.ceil(fotosAvanceObra.length / 4) : 0;
     var paginasReq = requerimientos.length > 0 ? 1 : 0;
     var comentarioFinalPDF = document.getElementById('comentarioFinalInput') ? document.getElementById('comentarioFinalInput').value.trim() : comentarioFinal;
-    var paginasComentario = comentarioFinalPDF.length > 0 ? 1 : 0;
+    // Estimar páginas del comentario final: ~46 líneas de 10.5pt caben por página (lineH=5.8, útil≈265mm)
+    var _comPaginaEstimada = 0;
+    if(comentarioFinalPDF.length > 0){
+      var _docTemp = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+      _docTemp.setFontSize(10.5);
+      var _comLinesEst = _docTemp.splitTextToSize(normalizarTexto(comentarioFinalPDF), 175);
+      _comPaginaEstimada = Math.max(1, Math.ceil(_comLinesEst.length * 5.8 / (297 - 18 - 16 - 18)));
+    }
+    var paginasComentario = _comPaginaEstimada;
     var paginasAnexosDocs = anexosDocs.length > 0 ? Math.ceil(anexosDocs.length / 2) : 0;
     var totalPags=1+1+1+1+registros.length+1+1+paginasReq+paginasAnexo+paginasComentario+paginasAnexosDocs; // portada + TOC + intro + localizacion + obs + stats + matriz + req + anexo + comentario + anexosDocs
     var y=0;
@@ -2892,7 +2990,7 @@ document.addEventListener("DOMContentLoaded", function() {
     var anioLabel=String(new Date().getFullYear());
     doc.text(anioLabel, pw/2, 264, {align:'center'});
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(150,150,150);
-    doc.text('Sistema de Visita Técnica de Obra — v3.2', pw/2, 271, {align:'center'});
+    doc.text('Sistema de Visita Técnica de Obra — v3.3b', pw/2, 271, {align:'center'});
 
     // Otro Profesional ya incluido en filas2 arriba
 
@@ -2919,11 +3017,12 @@ document.addEventListener("DOMContentLoaded", function() {
     var secNum=7;
     if(requerimientos.length>0){ tocEntries.push({num:secNum+'.', titulo:'REQUERIMIENTOS DE LA VISITA', pag:5+registros.length+2}); secNum++; }
     if(fotosAvanceObra.length>0){ tocEntries.push({num:secNum+'.', titulo:'ANEXO — REGISTRO FOTOGRÁFICO DE AVANCE DE OBRA', pag:5+registros.length+2+(requerimientos.length>0?1:0)}); secNum++; }
-    if(comentarioFinalPDF.length>0){ tocEntries.push({num:secNum+'.', titulo:'COMENTARIO FINAL', pag:totalPags}); secNum++; }
-    anexosDocs.forEach(function(a,ai){
-      tocEntries.push({num:secNum+'.', titulo:'ANEXO '+(ai+1)+': '+a.nombre.toUpperCase(), pag:totalPags});
+    if(comentarioFinalPDF.length>0){ tocEntries.push({num:secNum+'.', titulo:'COMENTARIO FINAL', pag:totalPags-paginasAnexosDocs-paginasComentario+1}); secNum++; }
+    if(anexosDocs.length>0){
+      var _pagAnexosDocsTOC = totalPags - paginasAnexosDocs + 1;
+      tocEntries.push({num:secNum+'.', titulo:'ANEXOS ADJUNTOS ('+anexosDocs.length+')', pag:_pagAnexosDocsTOC});
       secNum++;
-    });
+    }
 
     var tocLineH=8;
     doc.setFontSize(9); doc.setFont(undefined,'normal'); doc.setTextColor(20,20,20);
@@ -3156,6 +3255,28 @@ document.addEventListener("DOMContentLoaded", function() {
       });
       doc.setTextColor(0,0,0);
 
+      // Nota aclaratoria avance físico — justificada ancho completo
+      yLoc += 32;
+      var _notaAvance = 'Nota: Los valores de avance físico registrados corresponden a la información reportada por la interventoría del contrato en el marco del seguimiento a la ejecución del proyecto. Dichos datos son tomados como referencia para efectos del presente informe de apoyo a la supervisión y no constituyen certificación ni validación técnica por parte del contratista de apoyo.';
+      var _notaMaxW = 175, _notaLineH = 4.2;
+      var _notaLines = doc.splitTextToSize(_notaAvance, _notaMaxW);
+      doc.setFontSize(7.5); doc.setFont(undefined,'italic'); doc.setTextColor(100,100,100);
+      _notaLines.forEach(function(l, li){
+        var _esUlt = (li === _notaLines.length - 1);
+        if(_esUlt || l.trim() === ''){
+          doc.text(l, 15, yLoc);
+        } else {
+          var _pals = l.split(' '); var _np = _pals.length;
+          if(_np <= 1){ doc.text(l, 15, yLoc); }
+          else {
+            var _aw = doc.getTextWidth(l); var _ex = (_notaMaxW - _aw) / (_np - 1); var _cx = 15;
+            _pals.forEach(function(p, pi){ doc.text(p, _cx, yLoc); _cx += doc.getTextWidth(p) + (pi < _np-1 ? doc.getTextWidth(' ') + _ex : 0); });
+          }
+        }
+        yLoc += _notaLineH;
+      });
+      doc.setFont(undefined,'normal'); doc.setTextColor(0,0,0);
+
       pie(4, totalPags);
 
       // ===== OBSERVACIONES =====
@@ -3235,80 +3356,83 @@ document.addEventListener("DOMContentLoaded", function() {
       doc.setTextColor(0,0,0); y+=14;
 
       // ===== FOTOS LAYOUT =====
+      // Tamaños reducidos para dejar espacio suficiente al texto de observación
       var limitY=ph-mB-16;
 
       if(nFotos===1){
-        var iw=178, ih=130, ix=(pw-iw)/2;
+        var iw=170, ih=100, ix=(pw-iw)/2;
+        // Si no cabe en la página actual, nueva página
+        if(y+ih+8>limitY){ doc.addPage(); enc(); y=18; }
         doc.setDrawColor(200,200,200); doc.setLineWidth(0.5);
         doc.rect(ix,y,iw,ih,'S');
         try{ doc.addImage(fotos[0],"JPEG",ix,y,iw,ih); }catch(e){}
-        y+=ih+8;
+        y+=ih+6;
       }
       else if(nFotos===2){
-        // Izquierda | Derecha
-        var iw=89, ih=67;
-        [[11,y],[111,y]].forEach(function(pos,i){
+        var iw=87, ih=62;
+        if(y+ih+8>limitY){ doc.addPage(); enc(); y=18; }
+        [[12,y],[111,y]].forEach(function(pos,i){
           doc.setDrawColor(200,200,200); doc.rect(pos[0],pos[1],iw,ih,'S');
           try{ doc.addImage(fotos[i],"JPEG",pos[0],pos[1],iw,ih); }catch(e){}
         });
-        y+=ih+8;
+        y+=ih+6;
       }
       else if(nFotos===3){
-        // Fila 1: Izquierda | Derecha
-        var iw=89, ih=67;
-        [[11,y],[111,y]].forEach(function(pos,i){
-          doc.setDrawColor(200,200,200); doc.rect(pos[0],pos[1],iw,ih,'S');
-          try{ doc.addImage(fotos[i],"JPEG",pos[0],pos[1],iw,ih); }catch(e){}
-        });
-        y+=ih+5;
-        // Fila 2: centrada
-        var iw2=89, ih2=67, ix2=(pw-iw2)/2;
-        doc.setDrawColor(200,200,200); doc.rect(ix2,y,iw2,ih2,'S');
-        try{ doc.addImage(fotos[2],"JPEG",ix2,y,iw2,ih2); }catch(e){}
-        y+=ih2+8;
-      }
-      else if(nFotos===4){
-        // 2x2 grid
-        var iw=89, ih=63;
-        [[11,y],[111,y]].forEach(function(pos,i){
+        var iw=87, ih=58;
+        if(y+ih+8>limitY){ doc.addPage(); enc(); y=18; }
+        [[12,y],[111,y]].forEach(function(pos,i){
           doc.setDrawColor(200,200,200); doc.rect(pos[0],pos[1],iw,ih,'S');
           try{ doc.addImage(fotos[i],"JPEG",pos[0],pos[1],iw,ih); }catch(e){}
         });
         y+=ih+4;
-        [[11,y],[111,y]].forEach(function(pos,i){
+        if(y+ih+8>limitY){ doc.addPage(); enc(); y=18; }
+        var iw2=87, ih2=58, ix2=(pw-iw2)/2;
+        doc.setDrawColor(200,200,200); doc.rect(ix2,y,iw2,ih2,'S');
+        try{ doc.addImage(fotos[2],"JPEG",ix2,y,iw2,ih2); }catch(e){}
+        y+=ih2+6;
+      }
+      else if(nFotos===4){
+        var iw=87, ih=55;
+        if(y+ih+8>limitY){ doc.addPage(); enc(); y=18; }
+        [[12,y],[111,y]].forEach(function(pos,i){
+          doc.setDrawColor(200,200,200); doc.rect(pos[0],pos[1],iw,ih,'S');
+          try{ doc.addImage(fotos[i],"JPEG",pos[0],pos[1],iw,ih); }catch(e){}
+        });
+        y+=ih+3;
+        if(y+ih+8>limitY){ doc.addPage(); enc(); y=18; }
+        [[12,y],[111,y]].forEach(function(pos,i){
           doc.setDrawColor(200,200,200); doc.rect(pos[0],pos[1],iw,ih,'S');
           try{ doc.addImage(fotos[i+2],"JPEG",pos[0],pos[1],iw,ih); }catch(e){}
         });
-        y+=ih+8;
+        y+=ih+6;
       }
 
-      // Observación — sin recuadro, texto justificado limpio
-      var obsLines=doc.splitTextToSize(r.observacion||'-',175);
-      if(y+25>limitY){ doc.addPage(); enc(); y=18; }
+      // Observación — mismo patrón que INTRODUCCIÓN
+      var _obsText = (r.observacion||'-').replace(/\r?\n/g,' ').replace(/  +/g,' ');
+      var obsLimitY = ph - 15;  // 282mm — máximo antes del pie en 287mm
+      // Solo saltar página si no cabe ni el título + 1 línea
+      if(y + 14 > obsLimitY){ pie(pag,totalPags); doc.addPage(); enc(); pag++; y=18; }
       doc.setFont(undefined,'bold'); doc.setFontSize(10.5); doc.setTextColor(0,0,0);
       doc.text("OBSERVACION:",15,y); y+=7;
-      doc.setFont(undefined,'normal'); doc.setFontSize(10);
-      // Renderizar líneas justificadas
-      var obsMaxW=175, obsLineH=5.5;
-      obsLines.forEach(function(linea, li){
-        var esUltima = (li===obsLines.length-1);
-        if(esUltima || linea.trim()===''){
+      doc.setFont(undefined,'normal'); doc.setFontSize(9.5); doc.setTextColor(30,30,30);
+      var obsMaxW=175, obsLineH=5.4;
+      var obsLines=doc.splitTextToSize(_obsText, obsMaxW);
+      obsLines.forEach(function(linea,li){
+        if(y+obsLineH > obsLimitY){ pie(pag,totalPags); doc.addPage(); enc(); pag++; y=18; doc.setFont(undefined,'normal'); doc.setFontSize(9.5); doc.setTextColor(30,30,30); }
+        var esUlt=(li===obsLines.length-1);
+        if(esUlt||linea.trim()===''){
           doc.text(linea,15,y);
         } else {
-          var palabras=linea.split(' '); var nPal=palabras.length;
-          if(nPal<=1){ doc.text(linea,15,y); }
-          else {
-            var anchoTexto=doc.getTextWidth(linea);
-            var espacioExtra=(obsMaxW-anchoTexto)/(nPal-1);
-            var cx2=15;
-            palabras.forEach(function(pal,pi){
-              doc.text(pal,cx2,y);
-              cx2+=doc.getTextWidth(pal)+(pi<nPal-1?doc.getTextWidth(' ')+espacioExtra:0);
-            });
+          var pals=linea.split(' '); var np=pals.length;
+          if(np<=1){doc.text(linea,15,y);}
+          else{
+            var aw=doc.getTextWidth(linea); var ex=(obsMaxW-aw)/(np-1); var cxI=15;
+            pals.forEach(function(p,pi){doc.text(p,cxI,y);cxI+=doc.getTextWidth(p)+(pi<np-1?doc.getTextWidth(' ')+ex:0);});
           }
         }
         y+=obsLineH;
       });
+      doc.setTextColor(0,0,0);
       pie(pag,totalPags);
     });
 
@@ -3465,37 +3589,6 @@ document.addEventListener("DOMContentLoaded", function() {
       doc.setTextColor(0,0,0); y+=barMaxH+14;
     }
 
-    // --- Gráfica 4: Avance Real por Observación ---
-    if(y + 60 > ph-mB-16){ doc.addPage(); enc(); pie(pagEst,totalPags); pagEst++; y=18; }
-    {
-      var obsConAvance = registros.filter(function(r){ return r.avanceActual !== undefined || r.avanceAnterior !== undefined; });
-      if(obsConAvance.length > 0){
-        doc.setFontSize(10); doc.setFont(undefined,'bold'); doc.setTextColor(0,0,0);
-        doc.text("Avance Real por Observación (Δ% = Actual - Anterior)", pw/2, y, {align:'center'}); y+=8;
-        var avMaxH=30, avBWind=Math.min(16, Math.floor(170/Math.max(obsConAvance.length,1))-2);
-        var avTotalBW=obsConAvance.length*(avBWind+2)-2;
-        var avXstart=(pw-avTotalBW)/2;
-        var maxReal=Math.max(1, Math.max.apply(null, obsConAvance.map(function(r){
-          var ant=r.avanceAnterior||0; var act=r.avanceActual||0; return Math.max(0,act-ant);
-        })));
-        obsConAvance.forEach(function(r,i){
-          var ant=r.avanceAnterior||0; var act=r.avanceActual||0;
-          var real=Math.max(0,act-ant);
-          var bh=(real/maxReal)*avMaxH;
-          var col = real>0 ? [46,125,50] : [180,180,180];
-          doc.setFillColor(col[0],col[1],col[2]);
-          if(bh>0) doc.rect(avXstart,y+avMaxH-bh,avBWind,bh,'F');
-          else { doc.setFillColor(220,220,220); doc.rect(avXstart,y+avMaxH-2,avBWind,2,'F'); }
-          doc.setFontSize(6); doc.setFont(undefined,'bold'); doc.setTextColor(col[0],col[1],col[2]);
-          doc.text(real.toFixed(1)+'%', avXstart+avBWind/2, y+avMaxH-bh-2, {align:'center'});
-          doc.setFontSize(5.5); doc.setFont(undefined,'normal'); doc.setTextColor(80,80,80);
-          doc.text('Obs '+(registros.indexOf(r)+1), avXstart+avBWind/2, y+avMaxH+5, {align:'center'});
-          avXstart+=avBWind+2;
-        });
-        doc.setTextColor(0,0,0); y+=avMaxH+14;
-      }
-    }
-
     // --- Gráfica 5: Avance Físico Global (barra comparativa) ---
     if(y + 50 > ph-mB-16){ doc.addPage(); enc(); pie(pagEst,totalPags); pagEst++; y=18; }
     {
@@ -3576,7 +3669,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function drawRow(r, idx, yy){
       var fotos=r.fotos||(r.foto?[r.foto]:[]);
-      var descWrap =doc.splitTextToSize(r.observacion||'-', mDefs[6].w-3);
+      var descWrap =doc.splitTextToSize(normalizarTexto(r.observacion), mDefs[6].w-3);
       var lugarWrap=doc.splitTextToSize(r.lugar||'-',       mDefs[5].w-3);
       var respWrap =doc.splitTextToSize(r.responsable||'-', mDefs[2].w-3);
       var discWrap =doc.splitTextToSize(r.disciplina||'-',  mDefs[1].w-3);
@@ -3669,7 +3762,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     registros.forEach(function(r,idx){
       // Estimar altura necesaria
-      var descWrap =doc.splitTextToSize(r.observacion||'-', mDefs[6].w-3);
+      var descWrap =doc.splitTextToSize(normalizarTexto(r.observacion), mDefs[6].w-3);
       var lugarWrap=doc.splitTextToSize(r.lugar||'-',       mDefs[5].w-3);
       var respWrap =doc.splitTextToSize(r.responsable||'-', mDefs[2].w-3);
       var discWrap =doc.splitTextToSize(r.disciplina||'-',  mDefs[1].w-3);
@@ -3704,7 +3797,7 @@ document.addEventListener("DOMContentLoaded", function() {
       var reqLineH=5.5, reqMaxW=162, reqLimitY=ph-mB-16;
       requerimientos.forEach(function(req, ri){
         var numLabel = String(ri+1)+'.';
-        var reqLines = doc.splitTextToSize(req, reqMaxW);
+        var reqLines = doc.splitTextToSize(normalizarTexto(req), reqMaxW);
         var reqBlockH = reqLines.length * reqLineH + 8;
 
         if(yReq + reqBlockH > reqLimitY){
@@ -3806,7 +3899,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // ===== COMENTARIO FINAL / CONCLUSIÓN =====
     if(comentarioFinalPDF.length > 0){
       doc.addPage(); enc();
-      var pagCom = totalPags;
+      var pagCom = totalPags - paginasAnexosDocs - paginasComentario + 1;
       var yCom = 16;
 
       // Encabezado gris oscuro
@@ -3815,13 +3908,18 @@ document.addEventListener("DOMContentLoaded", function() {
       doc.text('COMENTARIO FINAL', pw/2, yCom+7.5, {align:'center'});
       doc.setTextColor(0,0,0); yCom += 18;
 
-      // Texto justificado — sin recuadro
-      var comLines = doc.splitTextToSize(comentarioFinalPDF, 175);
+      // Texto justificado — sin recuadro, con salto de página automático
+      var comLines = doc.splitTextToSize(normalizarTexto(comentarioFinalPDF), 175);
       var comLineH = 5.8;
       doc.setFont(undefined,'normal'); doc.setFontSize(10.5); doc.setTextColor(30,30,30);
       var limitYCom = ph - mB - 16;
       comLines.forEach(function(linea, li){
-        if(yCom > limitYCom) return;
+        // Salto de página automático si no cabe la línea
+        if(yCom + comLineH > limitYCom){
+          pie(pagCom, totalPags);
+          doc.addPage(); enc(); pagCom++; yCom = 18;
+          doc.setFont(undefined,'normal'); doc.setFontSize(10.5); doc.setTextColor(30,30,30);
+        }
         var esUltima = (li === comLines.length-1);
         if(esUltima || linea.trim() === ''){
           doc.text(linea, 15, yCom);
@@ -4437,6 +4535,7 @@ document.addEventListener("DOMContentLoaded", function() {
       }, 240);
     });
   }
+
 
   // ===== TRANSCRIPCIÓN POR VOZ =====
   (function() {
