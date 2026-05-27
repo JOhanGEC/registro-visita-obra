@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Visita Técnica de Obra v3.3b</title>
+<title>Visita Técnica de Obra v4.0</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Open+Sans:wght@400;600&family=Bebas+Neue&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{ --rojo:#c62828; --rojo-oscuro:#a31515; --rojo-sutil:rgba(198,40,40,0.07); --gris:#757575; --fondo:#f5f5f5; }
@@ -387,6 +387,40 @@ button:active { transform:translateY(0); }
 .modo-card h3 { font-family:'Montserrat',sans-serif; font-weight:700; font-size:0.95rem; margin:0 0 5px; color:#111; }
 .modo-card p { font-size:12px; color:#666; margin:0; line-height:1.4; }
 .modo-card.nuevo { border-color:var(--rojo); background:var(--rojo-sutil); }
+
+/* ── BOTONES FILA SELECCIÓN ── */
+.modo-btn-row {
+  display:flex; align-items:center; gap:12px;
+  width:100%; padding:12px 14px;
+  border-radius:12px; cursor:pointer; text-align:left;
+  transition:transform 0.15s, box-shadow 0.15s;
+  box-shadow:0 1px 4px rgba(0,0,0,0.07);
+  -webkit-tap-highlight-color:transparent;
+}
+.modo-btn-row:hover  { transform:translateY(-1px); box-shadow:0 4px 14px rgba(0,0,0,0.11); }
+.modo-btn-row:active { transform:scale(0.98); }
+.modo-btn-icon {
+  width:40px; height:40px; border-radius:10px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.25rem;
+}
+.modo-btn-texto {
+  flex:1; display:flex; flex-direction:column; gap:2px;
+}
+.modo-btn-texto strong {
+  font-family:'Montserrat',sans-serif; font-weight:700;
+  font-size:0.88rem; color:#111; line-height:1.2;
+}
+.modo-btn-texto span {
+  font-size:0.72rem; color:#777; line-height:1.3; font-weight:400;
+}
+.modo-btn-arrow {
+  font-size:1.3rem; color:#bbb; font-weight:300; flex-shrink:0;
+}
+.modo-card.bitacora { border-color:#1565c0; background:rgba(21,101,192,0.06); }
+.modo-card.bitacora:hover { border-color:#1565c0; box-shadow:0 4px 18px rgba(21,101,192,0.15); }
+.modo-card.bitacora button { background:linear-gradient(110deg,#1565c0,#0d47a1) !important; box-shadow:0 4px 14px rgba(21,101,192,0.4) !important; }
+.modo-card.bitacora .modo-icon { filter: hue-rotate(180deg); }
 
 /* === FOTOS === */
 .fotos-container { margin:10px 0; }
@@ -790,7 +824,7 @@ button:active { transform:translateY(0); }
   </div>
 
   <!-- Badge versión -->
-  <div id="loginVersionBadge">v3.3b</div>
+  <div id="loginVersionBadge">v4.0</div>
 
   <!-- Panel lateral de login -->
   <div id="loginPanel">
@@ -810,7 +844,7 @@ button:active { transform:translateY(0); }
       </div>
       <div class="logo-text">
         <div class="logo-text-main">Dirección de Bienes</div>
-        <div class="logo-text-sub">Sistema de Visita Técnica · v3.3b · 2026</div>
+        <div class="logo-text-sub">Sistema de Visita Técnica · v4.0 · 2026</div>
       </div>
     </div>
 
@@ -865,20 +899,111 @@ button:active { transform:translateY(0); }
     <button id="btnVolverLogin" class="btn-secundario" style="width:auto;padding:7px 14px;font-size:12px;margin:0;">&#8592; Cambiar Usuario</button>
     <h2 style="margin:0;flex:1;">Bienvenido, <span id="usuarioSeleccion" style="color:var(--rojo);"></span></h2>
   </div>
-  <p style="color:#555;font-size:14px;margin-bottom:20px;">¿Qué desea hacer?</p>
-  <div class="modo-card">
-    <span class="modo-icon">📂</span>
-    <h3>Cargar sesión guardada</h3>
-    <p>Continúe donde lo dejó. Cargue un archivo .zip exportado anteriormente (o un .json).</p>
-    <input type="file" id="inputCargarJSON" accept=".zip,.json" style="display:none;margin:0;">
-    <button type="button" onclick="document.getElementById('inputCargarJSON').click()" style="margin-top:14px;">📂 Seleccionar archivo ZIP o JSON</button>
+  <p style="color:#666;font-size:13px;margin-bottom:16px;letter-spacing:0.3px;">¿Qué desea hacer?</p>
+  <input type="file" id="inputCargarJSON" accept=".zip,.json" style="display:none;margin:0;">
+  <div style="display:flex;flex-direction:column;gap:10px;">
+
+    <!-- Opción 1: Cargar sesión -->
+    <button type="button" onclick="document.getElementById('inputCargarJSON').click()" class="modo-btn-row" style="background:#fff;border:1.5px solid #e0e0e0;">
+      <span class="modo-btn-icon" style="background:#fff3e0;color:#e65100;">📂</span>
+      <span class="modo-btn-texto">
+        <strong>Cargar sesión guardada</strong>
+        <span>Continúe desde un .zip o .json anterior</span>
+      </span>
+      <span class="modo-btn-arrow">›</span>
+    </button>
+
+    <!-- Opción 2: Nueva observación -->
+    <button type="button" id="btnNuevaSesion" class="modo-btn-row" style="background:#fff5f5;border:1.5px solid rgba(198,40,40,0.35);">
+      <span class="modo-btn-icon" style="background:rgba(198,40,40,0.12);color:#c62828;">➕</span>
+      <span class="modo-btn-texto">
+        <strong>Nueva observación</strong>
+        <span>Inicie sesión y registre observaciones de obra</span>
+      </span>
+      <span class="modo-btn-arrow" style="color:#c62828;">›</span>
+    </button>
+
+    <!-- Opción 3: Bitácora fotográfica -->
+    <button type="button" id="btnBitacora" class="modo-btn-row" style="background:#f0f4ff;border:1.5px solid rgba(21,101,192,0.35);">
+      <span class="modo-btn-icon" style="background:rgba(21,101,192,0.12);color:#1565c0;">📸</span>
+      <span class="modo-btn-texto">
+        <strong>Bitácora Visita Obra</strong>
+        <span>Registro fotográfico rápido con PDF exportable</span>
+      </span>
+      <span class="modo-btn-arrow" style="color:#1565c0;">›</span>
+    </button>
   </div>
-  <div class="modo-card nuevo">
-    <span class="modo-icon">➕</span>
-    <h3>Generar nueva observación</h3>
-    <p>Inicie una nueva sesión, seleccione el proyecto y registre observaciones.</p>
-    <button type="button" id="btnNuevaSesion" style="margin-top:14px;">➕ Nueva sesión</button>
+</div>
+
+
+<!-- ===== PANTALLA 1C: BITÁCORA FOTOGRÁFICA ===== -->
+<div id="pantallaBitacora" class="contenedor" style="display:none;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+    <button id="btnVolverBitacora" class="btn-secundario" style="width:auto;padding:7px 14px;font-size:12px;margin:0;">&#8592; Inicio</button>
+    <h2 style="margin:0;flex:1;">Bitácora Fotográfica</h2>
   </div>
+  <div class="info-proyecto" style="margin-bottom:12px;">
+    <strong>Usuario:</strong> <span id="bitacoraUsuario" style="color:var(--rojo);font-weight:700;"></span>
+  </div>
+  <label style="font-weight:700;font-size:13px;">Proyecto:</label>
+  <select id="bitacoraProyecto" style="margin-bottom:10px;">
+    <option value="">-- Seleccione un proyecto --</option>
+    <option value="BRIGADA XIII">BRIGADA XIII</option>
+    <option value="CAMPO VERDE">CAMPO VERDE</option>
+    <option value="CER FASE II">CER FASE II</option>
+    <option value="CTP">CTP</option>
+    <option value="PREDIOS">PREDIOS</option>
+    <option value="URI NORTE">URI NORTE</option>
+    <option value="URI TUNJUELITO">URI TUNJUELITO</option>
+  </select>
+  <!-- Descripción generada automáticamente — no se muestra al usuario -->
+  <input type="hidden" id="bitacoraDescGeneral" value="">
+  <div style="background:linear-gradient(135deg,#fdf5f5,#fff9f9);border:1.5px solid rgba(198,40,40,0.25);border-radius:12px;padding:14px;margin-bottom:12px;">
+    <label style="font-weight:700;color:var(--rojo);font-size:13px;display:block;margin-bottom:8px;">CAPTURA DE FOTOS</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <button type="button" onclick="document.getElementById('bitacoraFotoInput').click()" class="btn-small" style="width:auto;flex:1;">📷 Camara</button>
+      <button type="button" onclick="document.getElementById('bitacoraGaleriaInput').click()" class="btn-small btn-secundario" style="width:auto;flex:1;">🖼️ Galeria</button>
+    </div>
+    <input type="file" id="bitacoraFotoInput" accept="image/*" capture="environment" style="display:none;margin:0;" multiple>
+    <input type="file" id="bitacoraGaleriaInput" accept="image/*" style="display:none;margin:0;" multiple>
+    <label style="font-size:12px;color:#555;font-weight:600;display:block;margin-bottom:4px;">Nombre / etiqueta para la próxima foto:</label>
+    <div style="display:flex;gap:7px;align-items:center;margin-bottom:6px;">
+      <input type="text" id="bitacoraDescFoto" placeholder="Ej: Fachada norte, Tablero eléctrico piso 1..." style="flex:1;margin:0;padding:8px 10px;font-size:13px;">
+      <button type="button" id="btnBitacoraMic" class="btn-mic" title="Dictado por voz" style="flex-shrink:0;">🎤</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <span id="bitacoraContFotos" style="font-size:11px;color:#888;">0 fotos capturadas</span>
+      <span id="bitacoraIndicador" style="font-size:11px;color:#c62828;font-weight:700;display:none;"></span>
+    </div>
+    <!-- Carrusel -->
+    <div id="bitacoraCarrusel" style="display:none;position:relative;background:#f5f5f5;border-radius:10px;overflow:hidden;border:1.5px solid #e0e0e0;">
+      <!-- Imagen -->
+      <img id="bitacoraCarruselImg" src="" style="width:100%;max-height:220px;object-fit:cover;display:block;">
+      <!-- Info sobre la imagen -->
+      <div id="bitacoraCarruselMeta" style="background:rgba(0,0,0,0.58);color:#fff;padding:5px 10px;font-size:10px;display:flex;justify-content:space-between;align-items:center;">
+        <span id="bitacoraCarruselTs"></span>
+        <span id="bitacoraCarruselNum" style="font-weight:700;color:#ffcc00;"></span>
+      </div>
+      <!-- Campo nombre editable -->
+      <div style="padding:8px 10px;background:#fff;">
+        <input type="text" id="bitacoraCarruselNombre" placeholder="Nombre de la foto..."
+          style="width:100%;padding:7px 10px;border:1.5px solid rgba(198,40,40,0.3);border-radius:8px;font-size:13px;font-family:Open Sans,sans-serif;box-sizing:border-box;margin:0;">
+      </div>
+      <!-- Flechas navegación -->
+      <button id="bitacoraFlchIzq" onclick="navBitacora(-1)"
+        style="position:absolute;top:50%;left:6px;transform:translateY(-90%);width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.45);color:#fff;border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">&#9664;</button>
+      <button id="bitacoraFlchDer" onclick="navBitacora(1)"
+        style="position:absolute;top:50%;right:6px;transform:translateY(-90%);width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.45);color:#fff;border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">&#9654;</button>
+      <!-- Botón eliminar -->
+      <button id="bitacoraCarruselDel" onclick="delFotoBitacoraActual()"
+        style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(198,40,40,0.85);color:#fff;border:none;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">✕</button>
+    </div>
+    <!-- Thumbnails strip -->
+    <div id="bitacoraThumbs" style="display:flex;gap:5px;overflow-x:auto;padding:5px 0;margin-top:6px;"></div>
+    <div id="bitacoraPreview" style="display:none;"></div>
+  </div>
+  <button id="btnExportarBitacoraZIP" style="width:100%;background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff;border:none;border-radius:9px;padding:13px;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(46,125,50,0.3);margin-top:4px;">📦 Exportar ZIP + PDF</button>
+  <p style="font-size:11px;color:#999;margin-top:6px;text-align:center;">El ZIP incluye PDF, fotos originales y JSON para continuar la sesión.</p>
 </div>
 
 <!-- ===== PANTALLA 2: PROYECTO ===== -->
@@ -1400,7 +1525,7 @@ document.addEventListener("DOMContentLoaded", function() {
   };
 
   function ir(id) {
-    ['pantallaLogin','pantallaSeleccion','pantallaProyecto','pantallaRegistro','pantallaObservaciones']
+    ['pantallaLogin','pantallaSeleccion','pantallaProyecto','pantallaRegistro','pantallaObservaciones','pantallaBitacora']
       .forEach(function(p){ document.getElementById(p).style.display='none'; });
     document.getElementById(id).style.display='block';
   }
@@ -1546,6 +1671,23 @@ document.addEventListener("DOMContentLoaded", function() {
     function procesarJSON(jsonStr) {
       try {
         var datos=JSON.parse(jsonStr);
+
+        // ── DETECCIÓN DE TIPO: bitácora vs informe de observaciones ──
+        if(datos.tipo === 'bitacora' && Array.isArray(datos.fotos)){
+          // Cargar sesión de bitácora fotográfica
+          bitacoraFotos = datos.fotos.map(function(f){ return {desc:f.desc||'', ts:f.ts||'', dataUrl:f.dataUrl, original:f.dataUrl}; });
+          var proyBit = datos.proyecto || '';
+          document.getElementById('bitacoraProyecto').value = proyBit;
+          document.getElementById('bitacoraUsuario').innerText = datos.usuario || usuarioActivo;
+          document.getElementById('bitacoraDescGeneral').value = generarDescBitacora(proyBit);
+          document.getElementById('bitacoraDescFoto').value = '';
+          _bitacoraIdx = 0;
+          renderBitacoraPreview();
+          ir('pantallaBitacora');
+          alert('Bitacora cargada: ' + bitacoraFotos.length + ' fotos del proyecto ' + proyBit + '. Puedes agregar mas fotos o exportar el ZIP.');
+          return;
+        }
+
         if(datos.registros && Array.isArray(datos.registros)){
           registros=datos.registros;
           if(datos.proyecto) nombreProyecto=datos.proyecto;
@@ -1667,6 +1809,426 @@ document.addEventListener("DOMContentLoaded", function() {
     document.getElementById("usuarioActivo").innerText="Usuario: "+formatearUsuario(usuarioActivo);
     ir('pantallaProyecto');
   });
+
+
+  // ===== MÓDULO BITÁCORA FOTOGRÁFICA =====
+  var bitacoraFotos = []; // [{desc, dataUrl, ts}]
+
+  function generarDescBitacora(proyecto) {
+    var pad2 = function(n){ return String(n).padStart(2,'0'); };
+    var now = new Date();
+    var fechaLarga = pad2(now.getDate())+'/'+pad2(now.getMonth()+1)+'/'+now.getFullYear();
+    var proy = proyecto || 'el proyecto';
+    return 'En el marco del seguimiento técnico al proyecto '+proy+', se realizó visita de obra el día '+fechaLarga
+      +', con el fin de verificar las condiciones constructivas en sitio, registrar el avance de las actividades en ejecución '
+      +'y documentar aquellas situaciones que, por su naturaleza, requieren seguimiento por parte de los actores responsables del proceso. '
+      +'El presente registro fotográfico constituye soporte técnico de la supervisión ejercida por la Dirección de Bienes de la '
+      +'Secretaría Distrital de Seguridad, Convivencia y Justicia, en calidad de apoyo a la supervisión contractual.';
+  }
+
+  var _bitacoraGPS = null; // GPS cacheado para la sesión de bitácora
+
+  function _cachearGPSBitacora() {
+    if(!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      function(pos){ _bitacoraGPS = pos; },
+      function(){ _bitacoraGPS = null; },
+      {timeout: 15000, enableHighAccuracy: true, maximumAge: 0}
+    );
+  }
+
+  document.getElementById('btnBitacora').addEventListener('click', function() {
+    bitacoraFotos = [];
+    _bitacoraGPS = null;
+    document.getElementById('bitacoraUsuario').innerText = usuarioActivo;
+    document.getElementById('bitacoraProyecto').value = '';
+    document.getElementById('bitacoraDescGeneral').value = '';
+    document.getElementById('bitacoraDescFoto').value = '';
+    document.getElementById('bitacoraPreview').innerHTML = '';
+    document.getElementById('bitacoraContFotos').innerText = '0 fotos capturadas';
+    ir('pantallaBitacora');
+    // Iniciar captura GPS inmediatamente al entrar — el usuario tiene tiempo
+    // de aceptar el permiso antes de tomar la primera foto
+    _cachearGPSBitacora();
+  });
+
+  // Actualizar descripción automática cuando cambia el proyecto
+  document.getElementById('bitacoraProyecto').addEventListener('change', function() {
+    document.getElementById('bitacoraDescGeneral').value = generarDescBitacora(this.value);
+  });
+
+  document.getElementById('btnVolverBitacora').addEventListener('click', function() {
+    ir('pantallaSeleccion');
+  });
+
+  var _bitacoraIdx = 0; // índice foto activa en carrusel
+
+  function renderBitacoraPreview() {
+    var n = bitacoraFotos.length;
+    var contEl = document.getElementById('bitacoraContFotos');
+    contEl.innerText = n + ' foto' + (n===1?'':'s') + ' capturada' + (n===1?'':'s');
+
+    var carrusel = document.getElementById('bitacoraCarrusel');
+    var indicEl  = document.getElementById('bitacoraIndicador');
+    var thumbsEl = document.getElementById('bitacoraThumbs');
+
+    if(n === 0){
+      carrusel.style.display = 'none';
+      indicEl.style.display  = 'none';
+      thumbsEl.innerHTML = '';
+      return;
+    }
+
+    // Asegurar índice válido
+    if(_bitacoraIdx >= n) _bitacoraIdx = n - 1;
+    if(_bitacoraIdx < 0)  _bitacoraIdx = 0;
+
+    carrusel.style.display = 'block';
+    indicEl.style.display  = 'inline';
+
+    var f = bitacoraFotos[_bitacoraIdx];
+
+    // Imagen principal
+    document.getElementById('bitacoraCarruselImg').src = f.dataUrl;
+    document.getElementById('bitacoraCarruselTs').innerText  = f.ts;
+    document.getElementById('bitacoraCarruselNum').innerText = 'Foto ' + (_bitacoraIdx+1) + ' / ' + n;
+    indicEl.innerText = (_bitacoraIdx+1) + ' / ' + n;
+
+    // Nombre editable — sincronizar con dato
+    var inpNom = document.getElementById('bitacoraCarruselNombre');
+    inpNom.value = f.desc || '';
+    inpNom.oninput = function(){ bitacoraFotos[_bitacoraIdx].desc = this.value.trim(); };
+
+    // Flechas
+    document.getElementById('bitacoraFlchIzq').style.opacity = _bitacoraIdx === 0   ? '0.3' : '1';
+    document.getElementById('bitacoraFlchDer').style.opacity = _bitacoraIdx === n-1 ? '0.3' : '1';
+
+    // Thumbnails strip
+    thumbsEl.innerHTML = '';
+    bitacoraFotos.forEach(function(ft, ti){
+      var th = document.createElement('img');
+      th.src = ft.dataUrl;
+      th.style.cssText = 'width:52px;height:52px;object-fit:cover;border-radius:7px;flex-shrink:0;cursor:pointer;'
+        + 'border:2px solid ' + (ti===_bitacoraIdx ? '#c62828' : '#ddd') + ';'
+        + 'opacity:' + (ti===_bitacoraIdx ? '1' : '0.65') + ';transition:opacity 0.15s;';
+      th.onclick = (function(idx){ return function(){ _bitacoraIdx=idx; renderBitacoraPreview(); }; })(ti);
+      thumbsEl.appendChild(th);
+    });
+    // Scroll activo al centro
+    var active = thumbsEl.children[_bitacoraIdx];
+    if(active) active.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+  }
+
+  window.navBitacora = function(dir){
+    var n = bitacoraFotos.length;
+    _bitacoraIdx = Math.max(0, Math.min(n-1, _bitacoraIdx + dir));
+    renderBitacoraPreview();
+  };
+
+  window.delFotoBitacoraActual = function(){
+    if(bitacoraFotos.length === 0) return;
+    bitacoraFotos.splice(_bitacoraIdx, 1);
+    if(_bitacoraIdx >= bitacoraFotos.length) _bitacoraIdx = Math.max(0, bitacoraFotos.length-1);
+    renderBitacoraPreview();
+  };
+
+  function procesarFotoBitacora(file) {
+    var desc = document.getElementById('bitacoraDescFoto').value.trim();
+    var pad = function(n){ return String(n).padStart(2,'0'); };
+    var now = new Date();
+    var ts = pad(now.getDate())+'/'+pad(now.getMonth()+1)+'/'+now.getFullYear()+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+
+    // Escalar imagen primero, luego aplicar estampa completa (marca de agua + GPS + usuario)
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var imgEl = new Image();
+      imgEl.onload = function() {
+        var MAX = 1600;
+        var w = imgEl.width, h = imgEl.height;
+        if(w > MAX || h > MAX){ if(w>=h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
+        var cv = document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(imgEl,0,0,w,h);
+        var escalada = cv.toDataURL('image/jpeg', 0.92);
+        cv.width=1; cv.height=1;
+
+        // Proyecto de la bitácora pasado directamente como override — sin tocar la variable global
+        var _proyBit = document.getElementById('bitacoraProyecto').value || '';
+
+        function aplicarConGPS(posGPS) {
+          aplicarEstampa(escalada, posGPS, function(estampada) {
+            bitacoraFotos.push({desc: desc, dataUrl: estampada, original: escalada, ts: ts});
+            _bitacoraIdx = bitacoraFotos.length - 1;
+            renderBitacoraPreview();
+          }, _proyBit);  // <-- override proyecto inyectado aquí
+        }
+
+        if(_stampaConfig.activo) {
+          aplicarConGPS(null);
+        } else if(_bitacoraGPS) {
+          // Usar GPS ya cacheado al entrar a la pantalla
+          aplicarConGPS(_bitacoraGPS);
+        } else if(navigator.geolocation) {
+          // Reintentar con alta precisión y más tiempo
+          navigator.geolocation.getCurrentPosition(
+            function(pos){ _bitacoraGPS = pos; aplicarConGPS(pos); },
+            function(){    aplicarConGPS(null); },
+            {timeout: 12000, enableHighAccuracy: true, maximumAge: 0}
+          );
+        } else {
+          aplicarConGPS(null);
+        }
+      };
+      imgEl.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  ['bitacoraFotoInput','bitacoraGaleriaInput'].forEach(function(id){
+    document.getElementById(id).addEventListener('change', function(e){
+      var files = e.target.files; if(!files||!files.length) return;
+      for(var i=0;i<files.length;i++) procesarFotoBitacora(files[i]);
+      e.target.value='';
+    });
+  });
+
+  // Mic para descripción de foto
+  (function(){
+    var btn = document.getElementById('btnBitacoraMic');
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ btn.style.opacity='0.4'; return; }
+    var rec = new SR(); rec.lang='es-CO'; rec.continuous=false; rec.interimResults=true;
+    var grabando=false, base='';
+    btn.addEventListener('click', function(){
+      if(grabando){ rec.stop(); } else { base=document.getElementById('bitacoraDescFoto').value; rec.start(); }
+    });
+    rec.onstart=function(){ grabando=true; btn.textContent='⏹'; };
+    rec.onresult=function(e){ var tr=''; for(var i=e.resultIndex;i<e.results.length;i++) tr+=e.results[i][0].transcript; document.getElementById('bitacoraDescFoto').value=base+(base&&tr?' ':'')+tr; };
+    rec.onend=function(){ grabando=false; btn.textContent='🎤'; base=document.getElementById('bitacoraDescFoto').value; };
+    rec.onerror=function(){ grabando=false; btn.textContent='🎤'; };
+  })();
+
+  // EXPORTAR ZIP DE BITÁCORA
+  document.getElementById('btnExportarBitacoraZIP').addEventListener('click', function() {
+    var proyecto = document.getElementById('bitacoraProyecto').value.trim();
+    if(!proyecto){ alert('Seleccione un proyecto antes de exportar.'); return; }
+    if(bitacoraFotos.length === 0){ alert('Capture al menos una foto antes de exportar.'); return; }
+    var btn = this; btn.disabled=true; btn.innerText='⏳ Generando...';
+    var descGeneral = document.getElementById('bitacoraDescGeneral').value.trim();
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
+    var pw=210, ph=297;
+    var pad2 = function(n){ return String(n).padStart(2,'0'); };
+    var now = new Date();
+    var fechaStr = pad2(now.getDate())+'/'+pad2(now.getMonth()+1)+'/'+now.getFullYear()+' '+pad2(now.getHours())+':'+pad2(now.getMinutes());
+    var totalPags = 1 + 1 + Math.ceil(bitacoraFotos.length / 4); // portada + intro + fotos
+
+    function encBit() {
+      doc.setFillColor(198,40,40); doc.rect(0,0,pw,9,'F');
+      doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.setTextColor(255,255,255);
+      doc.text('SECRETARIA DISTRITAL DE SEGURIDAD, CONVIVENCIA Y JUSTICIA', pw/2, 6, {align:'center'});
+      doc.setTextColor(0,0,0);
+    }
+    function pieBit(pg) {
+      doc.setDrawColor(180,180,180); doc.setLineWidth(0.3); doc.line(20,ph-10,pw-20,ph-10);
+      doc.setFontSize(8); doc.setTextColor(120,120,120);
+      doc.text('Pagina '+pg+' de '+totalPags, pw/2, ph-5, {align:'center'});
+      doc.setTextColor(0,0,0);
+    }
+
+    // ═══ PORTADA — recuadro FIJO solo 5 campos, sin descripción ═══
+    encBit();
+
+    // ZONA 1 — Título
+    doc.setFontSize(18); doc.setFont(undefined,'bold'); doc.setTextColor(0,0,0);
+    doc.text('BITACORA FOTOGRAFICA DE VISITA DE OBRA', pw/2, 24, {align:'center'});
+
+    // ZONA 2 — Recuadro FIJO: solo 5 filas → altura fija = 10 + 5*10 + 16 = 76mm
+    var bitBoxH = 76;
+    doc.setFillColor(252,248,248); doc.setDrawColor(198,40,40); doc.setLineWidth(0.5);
+    doc.roundedRect(18, 30, 174, bitBoxH, 3, 3, 'FD');
+    doc.setFontSize(11); doc.setFont(undefined,'bold'); doc.setTextColor(198,40,40);
+    doc.text('INFORMACION DE LA VISITA', 28, 40);
+    doc.setFontSize(10); doc.setTextColor(0,0,0);
+    var bitFilas = [
+      {k:'Proyecto:',     v:proyecto},
+      {k:'Usuario:',      v:usuarioActivo},
+      {k:'Rol:',          v:'Contratista Apoyo a la Supervision Tecnica'},
+      {k:'Fecha Visita:', v:fechaStr},
+      {k:'Total Fotos:',  v:String(bitacoraFotos.length)}
+    ];
+    var bry = 50;
+    bitFilas.forEach(function(f){
+      doc.setFont(undefined,'bold');   doc.text(f.k, 28, bry);
+      doc.setFont(undefined,'normal'); doc.text(String(f.v), 68, bry);
+      bry += 10;
+    });
+    // recuadro termina en y=106 → firmas en y=130 quedan separadas ~24mm ✓
+
+    // ZONA 3 — Firmas (y fijas = idénticas al informe principal)
+    doc.setDrawColor(220,220,220); doc.setLineWidth(0.3);
+    doc.line(30, 130, 180, 130);
+    doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.setTextColor(0,0,0);
+    doc.text('CRNL. GUSTAVO MONROY ACUNA', pw/2, 139, {align:'center'});
+    doc.setFont(undefined,'normal'); doc.setFontSize(8);
+    doc.text('DIRECTOR DE BIENES', pw/2, 145, {align:'center'});
+    doc.setFont(undefined,'bold'); doc.setFontSize(9);
+    doc.text('DRA. NATALIA ROMAN DUQUE', pw/2, 157, {align:'center'});
+    doc.setFont(undefined,'normal'); doc.setFontSize(7.5);
+    doc.text('SUBSECRETARIA DE INVERSIONES Y FORTALECIMIENTO DE CAPACIDADES OPERATIVAS', pw/2, 163, {align:'center'});
+
+    // ZONA 4 — Bloque institucional (y fijas = idénticas al informe principal)
+    doc.setDrawColor(198,40,40); doc.setLineWidth(0.6);
+    doc.line(30, 228, 180, 228);
+    doc.setFontSize(12); doc.setFont(undefined,'bold'); doc.setTextColor(198,40,40);
+    doc.text('SECRETARIA DISTRITAL DE SEGURIDAD,', pw/2, 238, {align:'center'});
+    doc.text('CONVIVENCIA Y JUSTICIA',              pw/2, 246, {align:'center'});
+    doc.setFontSize(11); doc.setFont(undefined,'normal'); doc.setTextColor(0,0,0);
+    doc.text('Direccion de Bienes', pw/2, 255, {align:'center'});
+    doc.setFont(undefined,'bold'); doc.setFontSize(14);
+    doc.text(String(now.getFullYear()), pw/2, 264, {align:'center'});
+    doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(150,150,150);
+    doc.text('Bitacora Fotografica de Visita de Obra — v4.0', pw/2, 271, {align:'center'});
+    pieBit(1);
+
+    // ═══ PÁG 2 — INTRODUCCIÓN (igual a la del informe principal) ═══
+    doc.addPage(); encBit();
+    var yInt = 18;
+    doc.setFillColor(198,40,40); doc.rect(10,yInt,190,11,'F');
+    doc.setFontSize(12); doc.setFont(undefined,'bold'); doc.setTextColor(255,255,255);
+    doc.text('INTRODUCCION', pw/2, yInt+7.5, {align:'center'});
+    doc.setTextColor(0,0,0); yInt += 18;
+
+    // Párrafos de la introducción — renderizados con splitTextToSize + justificado
+    var introParrafos = [
+      'El presente registro tiene como finalidad documentar de manera sistematica las condiciones observadas durante la visita tecnica de obra realizada al proyecto ' + proyecto + ', en el marco del seguimiento contractual ejercido por la Direccion de Bienes de la Secretaria Distrital de Seguridad, Convivencia y Justicia (SDSCJ).',
+      'La bitacora fotografica constituye un soporte tecnico que complementa la supervision de la ejecucion de las obras, permitiendo registrar visualmente el estado de avance de las actividades constructivas, las condiciones de seguridad en el sitio y aquellas situaciones que, por su naturaleza, requieren seguimiento, verificacion o pronunciamiento por parte de los actores responsables del proceso.',
+      'Las fotografias aqui incluidas fueron capturadas el dia ' + fechaStr + ' por ' + usuarioActivo + ', en calidad de Contratista de Apoyo a la Supervision Tecnica. Cada imagen incluye el nombre del elemento o situacion registrada, junto con el sello de fecha y hora de captura.',
+      'Se precisa que el presente documento no constituye concepto tecnico vinculante, validacion ni aprobacion formal de las condiciones constructivas observadas. El analisis tecnico detallado, el pronunciamiento formal y la verificacion de conformidad con los parametros contractuales y normativos aplicables es competencia exclusiva del interventor contractual, conforme a las obligaciones establecidas en el respectivo contrato.',
+      'Este registro fotografico podra ser actualizado en visitas posteriores con el fin de mantener un seguimiento preciso, trazable y digitalizado del estado observado en sitio, en concordancia con la estrategia de transformacion digital y gestion de cero papel de la Direccion de Bienes de la SDSCJ.'
+    ];
+
+    doc.setFont(undefined,'normal'); doc.setFontSize(9.5); doc.setTextColor(30,30,30);
+    var intLH = 5.6, intMaxW = 175;
+    introParrafos.forEach(function(parrafo){
+      if(yInt > ph - 18 - 16) return;
+      var lines = doc.splitTextToSize(parrafo, intMaxW);
+      lines.forEach(function(linea, li){
+        if(yInt > ph - 18 - 16) return;
+        var esUlt = (li === lines.length - 1);
+        if(esUlt){
+          doc.text(linea, 15, yInt); // última línea del párrafo: sin justificar
+        } else {
+          // Justificado: distribuir espacio extra entre palabras
+          var palabras = linea.split(' '); var nPal = palabras.length;
+          if(nPal <= 1){ doc.text(linea, 15, yInt); }
+          else {
+            var anchoTexto = doc.getTextWidth(linea);
+            var extra = (intMaxW - anchoTexto) / (nPal - 1);
+            var cx = 15;
+            palabras.forEach(function(p, pi){
+              doc.text(p, cx, yInt);
+              cx += doc.getTextWidth(p) + doc.getTextWidth(' ') + extra;
+            });
+          }
+        }
+        yInt += intLH;
+      });
+      yInt += 4; // espacio entre párrafos
+    });
+
+    // Firma al pie de la introducción
+    yInt += 8;
+    if(yInt + 20 < ph - 18){
+      doc.setDrawColor(180,180,180); doc.setLineWidth(0.3);
+      doc.line(15, yInt, 130, yInt); yInt += 5;
+      doc.setFontSize(8.5); doc.setFont(undefined,'bold'); doc.setTextColor(50,50,50);
+      doc.text(usuarioActivo.toUpperCase(), 15, yInt); yInt += 5;
+      doc.setFont(undefined,'normal'); doc.setFontSize(7.5); doc.setTextColor(100,100,100);
+      doc.text('Contratista Apoyo a la Supervision Tecnica — SDSCJ / Direccion de Bienes', 15, yInt);
+    }
+    pieBit(2);
+
+    // PÁGINAS REGISTRO FOTOGRÁFICO — grid 2×2 idéntico al Anexo Avance de Obra
+    var bPerPag = 4;
+    var bGapX = 8, bGapY = 10;
+    var bCapH = 8;
+    var bHeaderH = 40;
+    var bIW = (190 - bGapX) / 2;
+    var bIH = (ph - 18 - bHeaderH - bGapY - bCapH*2 - 22) / 2;
+
+    var totalFotoPags = Math.ceil(bitacoraFotos.length / bPerPag);
+    var pagIdx = 0;
+    function processNextFotoPag() {
+      if(pagIdx >= totalFotoPags) {
+        // Guardar PDF y empacar ZIP
+        var pdfBlob = doc.output('arraybuffer');
+        var zip = new JSZip();
+        var fechaNom = pad2(now.getDate())+pad2(now.getMonth()+1)+now.getFullYear()+'_'+pad2(now.getHours())+pad2(now.getMinutes());
+        var safeProy = proyecto.replace(/[^a-zA-Z0-9]/g,'_');
+        zip.file('Bitacora_'+safeProy+'_'+fechaNom+'.pdf', pdfBlob);
+        // JSON de sesión — permite cargar y continuar
+        var datosBit = {
+          tipo: 'bitacora',
+          proyecto: proyecto,
+          usuario: usuarioActivo,
+          fecha: now.toLocaleString('es-CO'),
+          fotos: bitacoraFotos.map(function(f){ return {desc:f.desc, ts:f.ts, dataUrl:f.dataUrl}; })
+        };
+        zip.file('sesion_Bitacora_'+safeProy+'_'+fechaNom+'.json', JSON.stringify(datosBit));
+        // Fotos originales
+        var fotosFolder = zip.folder('fotos');
+        bitacoraFotos.forEach(function(f, i){
+          var b64 = f.dataUrl.split(',')[1];
+          fotosFolder.file('foto_'+(i+1)+'_'+fechaNom+'.jpg', b64, {base64:true});
+        });
+        zip.generateAsync({type:'blob'}).then(function(blob){
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'Bitacora_'+safeProy+'_'+fechaNom+'.zip';
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 1000);
+          btn.disabled=false; btn.innerText='📦 Exportar ZIP + PDF';
+        }).catch(function(err){ alert('Error al generar ZIP: '+err); btn.disabled=false; btn.innerText='📦 Exportar ZIP + PDF'; });
+        return;
+      }
+      // Render sincrónico grilla 2×2
+      doc.addPage(); encBit();
+      var bai = pagIdx * bPerPag;
+      var bay = 18;
+      // Encabezado azul
+      doc.setFillColor(21,101,192); doc.rect(10,bay,190,11,'F');
+      doc.setFontSize(11); doc.setFont(undefined,'bold'); doc.setTextColor(255,255,255);
+      doc.text('REGISTRO FOTOGRÁFICO DE VISITA — '+proyecto.toUpperCase(), pw/2, bay+7.5, {align:'center'});
+      doc.setTextColor(0,0,0); bay += 14;
+      // Subtítulo
+      doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(80,80,80);
+      var bDesde = bai+1, bHasta = Math.min(bai+bPerPag, bitacoraFotos.length);
+      doc.text('Proyecto: '+proyecto+'   |   Fotos '+bDesde+' – '+bHasta+' de '+bitacoraFotos.length, pw/2, bay, {align:'center'});
+      doc.setTextColor(0,0,0); bay += 10;
+      // Grid 2×2
+      for(var bfi=0; bfi<bPerPag; bfi++){
+        var bgIdx = bai + bfi;
+        if(bgIdx >= bitacoraFotos.length) break;
+        var bFoto = bitacoraFotos[bgIdx];
+        var bCol = bfi % 2, bRow = Math.floor(bfi/2);
+        var bfx = 10 + bCol*(bIW+bGapX);
+        var bfy = bay + bRow*(bIH+bCapH+bGapY);
+        doc.setDrawColor(180,180,180); doc.setLineWidth(0.4);
+        doc.roundedRect(bfx, bfy, bIW, bIH, 2, 2, 'S');
+        try{ doc.addImage(bFoto.dataUrl, 'JPEG', bfx, bfy, bIW, bIH); }catch(e){}
+        // Caption: descripción + timestamp
+        var bCapTxt = (bFoto.desc || '(sin descripcion)') + '  ['+bFoto.ts+']';
+        doc.setFontSize(7); doc.setFont(undefined,'bold'); doc.setTextColor(40,40,40);
+        var bCapLines = doc.splitTextToSize(bCapTxt, bIW);
+        doc.text(bCapLines[0], bfx+bIW/2, bfy+bIH+5, {align:'center'});
+      }
+      pieBit(pagIdx+3);
+      pagIdx++; processNextFotoPag();
+    }
+    processNextFotoPag();
+  });
+  // ===== FIN MÓDULO BITÁCORA =====
+
 
   // VOLVER AL LOGIN (pantalla 1)
   document.getElementById("btnVolverLogin").addEventListener("click", function() {
@@ -1795,25 +2357,21 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 
   // Construye las líneas de metadatos según config vigente
-  function construirMetaLineas(posGPS){
+  function construirMetaLineas(posGPS, _overrideProy){
     var pad = function(n){ return String(n).padStart(2,'0'); };
     var meta = [];
 
     if(_stampaConfig.activo){
-      // Fecha/hora: solo si se ingresó; si está en blanco, no agregar línea
       if(_stampaConfig.fecha){
         var f = _stampaConfig.fecha;
         meta.push(pad(f.getDate())+'/'+pad(f.getMonth()+1)+'/'+f.getFullYear()+' '+pad(f.getHours())+':'+pad(f.getMinutes()));
       }
-      // Coords: solo si se ingresaron; si están vacías, no agregar línea
       if(_stampaConfig.lat){
         meta.push(_stampaConfig.lat+','+_stampaConfig.lng);
       }
     } else {
-      // Modo automático: fecha actual siempre
       var f = new Date();
       meta.push(pad(f.getDate())+'/'+pad(f.getMonth()+1)+'/'+f.getFullYear()+' '+pad(f.getHours())+':'+pad(f.getMinutes()));
-      // GPS real si llegó, sino "Sin GPS"
       if(posGPS && posGPS.coords){
         meta.push(posGPS.coords.latitude.toFixed(5)+','+posGPS.coords.longitude.toFixed(5));
       } else {
@@ -1822,13 +2380,14 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     meta.push('Bogota, Colombia');
-    meta.push(nombreProyecto);
+    meta.push(_overrideProy || nombreProyecto);  // usa override si se pasa
     meta.push((_stampaConfig.activo && _stampaConfig.usuario) ? _stampaConfig.usuario : ('Usuario: '+usuarioActivo));
     return meta;
   }
 
   // Aplica marca de agua + estampa. posGPS es el objeto GeolocationPosition original (o null).
-  function aplicarEstampa(originalDataUrl, posGPS, callback){
+  // overrideProy (opcional): nombre de proyecto a usar en lugar de nombreProyecto global
+  function aplicarEstampa(originalDataUrl, posGPS, callback, overrideProy){
     var img = new Image();
     img.onload = function(){
       var canvas = document.createElement('canvas');
@@ -1854,7 +2413,7 @@ document.addEventListener("DOMContentLoaded", function() {
       });
       ctx.restore();
       // Metadatos
-      var meta = construirMetaLineas(posGPS);
+      var meta = construirMetaLineas(posGPS, overrideProy);
       var fsz = Math.min(canvas.width,canvas.height)/40;
       ctx.textAlign = 'right'; ctx.font = 'bold '+fsz+'px Arial';
       var yp = fsz+40;
@@ -2990,7 +3549,7 @@ document.addEventListener("DOMContentLoaded", function() {
     var anioLabel=String(new Date().getFullYear());
     doc.text(anioLabel, pw/2, 264, {align:'center'});
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(150,150,150);
-    doc.text('Sistema de Visita Técnica de Obra — v3.3b', pw/2, 271, {align:'center'});
+    doc.text('Sistema de Visita Técnica de Obra — v4.0', pw/2, 271, {align:'center'});
 
     // Otro Profesional ya incluido en filas2 arriba
 
