@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Visita Técnica de Obra v4.0</title>
+<title>Visita Técnica de Obra v4.1</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Open+Sans:wght@400;600&family=Bebas+Neue&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{ --rojo:#c62828; --rojo-oscuro:#a31515; --rojo-sutil:rgba(198,40,40,0.07); --gris:#757575; --fondo:#f5f5f5; }
@@ -824,7 +824,7 @@ button:active { transform:translateY(0); }
   </div>
 
   <!-- Badge versión -->
-  <div id="loginVersionBadge">v4.0</div>
+  <div id="loginVersionBadge">v4.1</div>
 
   <!-- Panel lateral de login -->
   <div id="loginPanel">
@@ -844,7 +844,7 @@ button:active { transform:translateY(0); }
       </div>
       <div class="logo-text">
         <div class="logo-text-main">Dirección de Bienes</div>
-        <div class="logo-text-sub">Sistema de Visita Técnica · v4.0 · 2026</div>
+        <div class="logo-text-sub">Sistema de Visita Técnica · v4.1 · 2026</div>
       </div>
     </div>
 
@@ -1094,6 +1094,15 @@ button:active { transform:translateY(0); }
     <option>Avances de Obra</option>
   </select>
 
+  <!-- SUB-DISCIPLINAS: solo visible cuando se selecciona Coordinacion -->
+  <div id="coordSubDisciplinas" style="display:none;margin:6px 0 8px;padding:10px 12px;background:linear-gradient(135deg,#fff8e1,#fff3cd);border:1.5px solid rgba(255,160,0,0.4);border-radius:10px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">
+      <label style="font-weight:700;color:#e65100;font-size:12px;margin:0;">🔗 Disciplinas coordinadas</label>
+      <button type="button" id="btnAddCoordDis" onclick="window._addCoordDis()" style="background:linear-gradient(135deg,#e65100,#bf360c);color:#fff;border:none;border-radius:6px;padding:3px 10px;font-size:13px;font-weight:700;cursor:pointer;line-height:1;" title="Agregar disciplina">+</button>
+    </div>
+    <div id="coordDisList" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+
   <label>Lugar / Ubicación:</label>
   <input type="text" id="lugar" placeholder="Ej: Piso 1 - Baños administración">
 
@@ -1204,6 +1213,31 @@ button:active { transform:translateY(0); }
     <strong>Total:</strong> <span id="totalObs">0</span> observaciones
     &nbsp;·&nbsp; <span style="color:#2e7d32;font-weight:700;" id="contNuevas">0 nuevas</span>
     &nbsp;·&nbsp; <span style="color:#c62828;font-weight:700;" id="contReiteradas">0 reiteradas</span>
+  </div>
+  <!-- FILTROS DE OBSERVACIONES -->
+  <div id="filtrosObs" style="margin:8px 0 6px;padding:10px 12px;background:#f9f9f9;border:1.5px solid rgba(198,40,40,0.15);border-radius:10px;">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <span style="font-size:10.5px;font-weight:700;color:#c62828;white-space:nowrap;">🔍 Filtrar:</span>
+      <select id="filtroDisc" style="flex:1;min-width:100px;padding:5px 8px;border-radius:7px;border:1.5px solid rgba(198,40,40,0.25);font-family:Montserrat,sans-serif;font-size:11px;background:#fff;color:#333;margin:0;">
+        <option value="">Disciplina: Todas</option>
+      </select>
+      <select id="filtroImpacto" style="flex:1;min-width:90px;padding:5px 8px;border-radius:7px;border:1.5px solid rgba(198,40,40,0.25);font-family:Montserrat,sans-serif;font-size:11px;background:#fff;color:#333;margin:0;">
+        <option value="">Impacto: Todos</option>
+        <option value="Bajo">Bajo</option>
+        <option value="Medio">Medio</option>
+        <option value="Alto">Alto</option>
+        <option value="Crítico">Crítico</option>
+      </select>
+      <select id="filtroEstado" style="flex:1;min-width:100px;padding:5px 8px;border-radius:7px;border:1.5px solid rgba(198,40,40,0.25);font-family:Montserrat,sans-serif;font-size:11px;background:#fff;color:#333;margin:0;">
+        <option value="">Estado: Todos</option>
+        <option value="Nueva">Nueva</option>
+        <option value="Reiterada">Reiterada</option>
+        <option value="En Proceso">En Proceso</option>
+        <option value="Subsanada">Subsanada</option>
+      </select>
+      <button id="btnLimpiarFiltros" type="button" style="padding:5px 10px;border-radius:7px;border:1.5px solid rgba(198,40,40,0.3);background:#fff;color:#c62828;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;">✕ Limpiar</button>
+    </div>
+    <div id="filtroResultado" style="font-size:10px;color:#888;margin-top:5px;display:none;"></div>
   </div>
   <div id="obsCard" class="obs-card"></div>
   <!-- Agregar fotos a observación actual -->
@@ -2087,7 +2121,7 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.setFont(undefined,'bold'); doc.setFontSize(14);
     doc.text(String(now.getFullYear()), pw/2, 264, {align:'center'});
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(150,150,150);
-    doc.text('Bitacora Fotografica de Visita de Obra — v4.0', pw/2, 271, {align:'center'});
+    doc.text('Bitacora Fotografica de Visita de Obra — v4.1', pw/2, 271, {align:'center'});
     pieBit(1);
 
     // ═══ PÁG 2 — INTRODUCCIÓN (igual a la del informe principal) ═══
@@ -2505,6 +2539,11 @@ document.addEventListener("DOMContentLoaded", function() {
     if(fotosActuales.length===0||!obs||!dis||!lug||!res||!imp){ alert("Complete todos los campos y agregue al menos una foto"); return; }
     if(obs.length<140){ alert("La observacion es muy corta ("+obs.length+" caracteres).\nIncluya mas analisis tecnico: causas, riesgos, estado actual y recomendaciones.\nMinimo 140 caracteres."); return; }
     var sol=document.getElementById('solicitudTipo').value;
+    // Capturar sub-disciplinas de coordinacion (lista dinamica)
+    var _coordDisArr = [];
+    if(dis === 'Coordinacion' && window._coordDisValues){
+      _coordDisArr = window._coordDisValues.filter(function(v){ return v && v.trim(); });
+    }
     var _avAnt = parseFloat(document.getElementById('obsAvanceAnterior').value) || 0;
     var _avAct = parseFloat(document.getElementById('obsAvanceActual').value) || 0;
     // Capturar coordenadas GPS: prioridad estampa, luego geolocalización de foto
@@ -2520,7 +2559,8 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     registros.push({ usuario:usuarioActivo, proyecto:nombreProyecto, fecha:new Date().toLocaleString('es-CO'),
       fotos:fotosActuales.slice(), observacion:obs, disciplina:dis, lugar:lug, responsable:res, impacto:imp, solicitud:sol||'Nueva',
-      avanceAnterior:_avAnt, avanceActual:_avAct, gps:_gpsCoord });
+      avanceAnterior:_avAnt, avanceActual:_avAct, gps:_gpsCoord,
+      coordDisciplinas:_coordDisArr });
     // Si hay fecha personalizada activa, aumentar tiempo para la siguiente observacion dentro del rango.
     if(_stampaConfig.activo && _stampaConfig.fecha) {
       var _tFin = _stampaConfig.fechaFin ? _stampaConfig.fechaFin.getTime() : null;
@@ -2565,16 +2605,94 @@ document.addEventListener("DOMContentLoaded", function() {
     actualizarContador(); alert("Observacion agregada"); limpiarFormulario();
   });
 
+  // ===== COORDINACION — lista dinamica de sub-disciplinas =====
+  var _coordDisOpts = ['Arquitectura','Estructura','Electrica','Hidraulica','HVAC','RCI','Iluminacion','Seguridad Electronica','Comunicaciones','Obra','Orden y Aseo','SST'];
+
+  function _renderCoordDisList(){
+    var list = document.getElementById('coordDisList');
+    if(!list) return;
+    var vals = window._coordDisValues || [];
+    list.innerHTML = '';
+    if(vals.length === 0){
+      var hint = document.createElement('p');
+      hint.style.cssText = 'font-size:11px;color:#aaa;margin:0;text-align:center;padding:4px 0;';
+      hint.textContent = 'Toca + para agregar disciplinas coordinadas';
+      list.appendChild(hint);
+      return;
+    }
+    vals.forEach(function(val, idx){
+      // Contenedor fila
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;';
+
+      // Etiqueta
+      var lbl = document.createElement('span');
+      lbl.style.cssText = 'font-size:10.5px;font-weight:700;color:#e65100;white-space:nowrap;min-width:72px;';
+      lbl.textContent = 'Disciplina ' + (idx + 1);
+
+      // Select
+      var sel = document.createElement('select');
+      sel.style.cssText = 'width:100%;min-width:0;padding:7px 8px;border-radius:8px;border:1.5px solid rgba(255,160,0,0.5);font-family:Montserrat,sans-serif;font-size:12px;background:#fff;color:#333;margin:0;box-sizing:border-box;';
+      sel.innerHTML = '<option value="">— Seleccione —</option>' +
+        _coordDisOpts.map(function(o){
+          return '<option' + (o === val ? ' selected' : '') + '>' + o + '</option>';
+        }).join('');
+      sel.addEventListener('change', (function(i){ return function(){ window._coordDisValues[i] = this.value; }; })(idx));
+
+      // Botón eliminar
+      var btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.textContent = '×';
+      btnDel.title = 'Eliminar';
+      btnDel.style.cssText = 'background:rgba(198,40,40,0.1);color:#c62828;border:1px solid rgba(198,40,40,0.3);border-radius:6px;width:28px;height:28px;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;';
+      btnDel.addEventListener('click', (function(i){ return function(){ window._coordDisValues.splice(i,1); _renderCoordDisList(); }; })(idx));
+
+      wrap.appendChild(lbl);
+      wrap.appendChild(sel);
+      wrap.appendChild(btnDel);
+      list.appendChild(wrap);
+    });
+  }
+
+  window._addCoordDis = function(){
+    if(!window._coordDisValues) window._coordDisValues = [];
+    window._coordDisValues.push('');
+    _renderCoordDisList();
+  };
+
+  (function(){
+    var selDis = document.getElementById('disciplina');
+    var panel  = document.getElementById('coordSubDisciplinas');
+    if(!selDis || !panel) return;
+    selDis.addEventListener('change', function(){
+      if(this.value === 'Coordinacion'){
+        if(!window._coordDisValues) window._coordDisValues = [];
+        // Si no hay ninguna, agregar una vacía para arrancar
+        if(window._coordDisValues.length === 0) window._coordDisValues.push('');
+        panel.style.display = 'block';
+        _renderCoordDisList();
+      } else {
+        panel.style.display = 'none';
+        window._coordDisValues = [];
+      }
+    });
+  })();
+
   function limpiarFormulario(){
     ['observacion','disciplina','lugar','responsable','impacto','solicitudTipo'].forEach(function(id){ document.getElementById(id).value=""; });
+    // Ocultar sub-disciplinas de coordinacion
+    var panelCoord = document.getElementById('coordSubDisciplinas');
+    if(panelCoord) panelCoord.style.display = 'none';
+    window._coordDisValues = [];
+    var cdList = document.getElementById('coordDisList'); if(cdList) cdList.innerHTML='';
     document.getElementById("previewFotos").innerHTML="";
     document.getElementById("labelCantFotos").innerText="0 / 4 fotos";
-    // Limpiar campos de avance por observación
+    // Limpiar campos de avance por observacion
     var eOA = document.getElementById('obsAvanceAnterior'); if(eOA) eOA.value='';
     var eOB = document.getElementById('obsAvanceActual');   if(eOB) eOB.value='';
     var eOR = document.getElementById('obsAvanceReal');      if(eOR) eOR.value='';
     fotosActuales=[]; fotosActualesOriginales=[];
-    _actualizarEstadoObs(); // resetear borde al limpiar
+    _actualizarEstadoObs();
   }
   function actualizarContador(){ document.getElementById("contadorObs").innerText=registros.length; }
 
@@ -2652,7 +2770,9 @@ document.addEventListener("DOMContentLoaded", function() {
         +'<button id="btnAvanceCamara" style="flex:1;padding:9px;border-radius:8px;border:none;background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;">📷 Cámara</button>'
         +'<button id="btnAvanceGaleria" style="flex:1;padding:9px;border-radius:8px;border:1.5px solid #1565c0;background:#e3f2fd;color:#1565c0;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;">🖼️ Galería</button>'
         +'</div>'
-        +'<input type="file" id="avanceCamaraInput" accept="image/*" capture="environment" style="display:none;margin:0;">'
+        +'<button id="btnAvanceZip" style="width:100%;margin-bottom:10px;padding:9px;border-radius:8px;border:1.5px solid rgba(76,175,80,0.5);background:linear-gradient(135deg,#e8f5e9,#f1f8e9);color:#2e7d32;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;">📦 Cargar ZIP Bitácora</button>'
+        +'<input type="file" id="avanceZipInput" accept=".zip" style="display:none;margin:0;">'
+                +'<input type="file" id="avanceCamaraInput" accept="image/*" capture="environment" style="display:none;margin:0;">'
         +'<input type="file" id="avanceGaleriaInput" accept="image/*" multiple style="display:none;margin:0;">'
         +'<div id="avancePreview" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;">';
 
@@ -2746,6 +2866,69 @@ document.addEventListener("DOMContentLoaded", function() {
           });
         });
       });
+      // ZIP Bitacora handler
+      document.getElementById('btnAvanceZip').addEventListener('click',function(){
+        document.getElementById('avanceZipInput').click();
+      });
+      document.getElementById('avanceZipInput').addEventListener('change',function(e){
+        var file = e.target.files[0]; e.target.value='';
+        if(!file) return;
+        if(!window.JSZip){ alert('JSZip no disponible'); return; }
+        var loadBtn = document.getElementById('btnAvanceZip');
+        if(loadBtn){ loadBtn.disabled=true; loadBtn.innerText='⏳ Cargando...'; }
+        var reader = new FileReader();
+        reader.onload = function(ev){
+          JSZip.loadAsync(ev.target.result).then(function(zip){
+            // Filtrar fotos en la carpeta fotos/ del zip
+            var fotoEntries = [];
+            zip.forEach(function(path, entry){
+              if(!entry.dir && /\.(jpg|jpeg|png)$/i.test(path)){
+                fotoEntries.push({path:path, entry:entry});
+              }
+            });
+            fotoEntries.sort(function(a,b){ return a.path.localeCompare(b.path); });
+            if(fotoEntries.length === 0){ alert('No se encontraron fotos en el ZIP.'); if(loadBtn){loadBtn.disabled=false;loadBtn.innerText='📦 Cargar ZIP Bitácora';} return; }
+            var toLoad = fotoEntries;
+            var pendientes = toLoad.length;
+            var resultados = new Array(toLoad.length);
+            toLoad.forEach(function(item, idx){
+              item.entry.async('base64').then(function(b64){
+                var ext = /\.png$/i.test(item.path) ? 'image/png' : 'image/jpeg';
+                var dataUrl = 'data:'+ext+';base64,'+b64;
+                var img = new Image();
+                img.onload = function(){
+                  var MAX=1600,w=img.width,h=img.height;
+                  if(w>MAX||h>MAX){ if(w>=h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
+                  var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+                  cv.getContext('2d').drawImage(img,0,0,w,h);
+                  resultados[idx] = {src: cv.toDataURL('image/jpeg',0.88), nombre: item.path.replace(/^.*\/([^\/]+)$/,'').replace(/\.[^.]+$/,'')};
+                  cv.width=1; cv.height=1;
+                  if(--pendientes===0){
+                    resultados.forEach(function(r){ if(r) fotosAvanceObra.push(r); });
+                    refreshModal();
+                    if(loadBtn){loadBtn.disabled=false;loadBtn.innerText='📦 Cargar ZIP Bitácora';}
+                    document.getElementById('contadorAnexos').innerText = fotosAvanceObra.length;
+                  }
+                };
+                img.onerror = function(){
+                  resultados[idx] = null;
+                  if(--pendientes===0){
+                    resultados.forEach(function(r){ if(r) fotosAvanceObra.push(r); });
+                    refreshModal();
+                    if(loadBtn){loadBtn.disabled=false;loadBtn.innerText='📦 Cargar ZIP Bitácora';}
+                  }
+                };
+                img.src = dataUrl;
+              });
+            });
+          }).catch(function(err){
+            alert('Error leyendo ZIP: '+err);
+            if(loadBtn){loadBtn.disabled=false;loadBtn.innerText='📦 Cargar ZIP Bitácora';}
+          });
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
       document.getElementById('btnAvanceListo').addEventListener('click',function(){
         document.body.removeChild(overlay);
         alert('✅ '+fotosAvanceObra.length+' foto(s) de avance de obra guardadas.\nSe incluirán como Anexo en el PDF exportado.');
@@ -2857,55 +3040,34 @@ document.addEventListener("DOMContentLoaded", function() {
       ta.addEventListener('input', _actualizarEstadoObs);
       _actualizarEstadoObs(); // estado inicial
 
-      // Atajos de texto: "-texto" rellena hasta 140 chars | "..." rellena con puntos hasta 140
-      ta.addEventListener('keyup', function(e){
-        var val = ta.value;
-        var MIN = 140;
-        if(val.length >= MIN) return; // ya cumple, no hacer nada
-
-        // Atajo "..." — rellenar con puntos hasta MIN
-        if(val.trim() === '...'){
-          var base = val.replace('...','').trimEnd();
-          // Si no hay base, poner texto placeholder neutro
-          if(!base) base = 'Sin observaciones adicionales que reportar en este punto de la visita técnica';
-          // Rellenar con puntos
-          ta.value = base + '.'.repeat(Math.max(0, MIN - base.length));
-          _actualizarEstadoObs(); return;
-        }
-
-        // Atajo "-texto" — rellenar repitiendo el texto hasta MIN
-        var matchDash = val.match(/^-(.+)/);
-        if(matchDash && e.key === 'Enter'){
-          e.preventDefault();
-          var fragmento = matchDash[1].trim();
-          if(!fragmento) return;
-          var resultado = fragmento;
-          // Rellenar repitiendo el fragmento separado por punto y espacio
-          var separadores = ['. ', ', ', '; '];
-          var sep = separadores[0];
-          var intentos = 0;
-          while(resultado.length < MIN && intentos < 200){
-            resultado += sep + fragmento;
-            intentos++;
-          }
-          // Truncar al límite exacto si necesario
-          if(resultado.length > MIN) resultado = resultado.substring(0, MIN);
-          ta.value = resultado;
-          _actualizarEstadoObs();
-        }
-      });
-
-      // También capturar "..." con blur para que funcione sin Enter
-      ta.addEventListener('blur', function(){
-        var val = ta.value;
-        var MIN = 140;
+      // Atajo "..." — funciona en PC (keyup) y móvil (input/blur)
+      function _autoObs(){
+        var val = ta.value, MIN = 140;
         if(val.length >= MIN) return;
         if(val.trim() === '...'){
           var base = 'Sin observaciones adicionales que reportar en este punto de la visita técnica';
           ta.value = base + '.'.repeat(Math.max(0, MIN - base.length));
-          _actualizarEstadoObs();
+          _actualizarEstadoObs(); return true;
+        }
+        return false;
+      }
+      // Atajo '...' es código oculto — no se muestra botón visible
+      ta.addEventListener('input',  function(){ _autoObs(); });
+      ta.addEventListener('keyup',  function(e){
+        _autoObs();
+        // Atajo "-texto" + Enter
+        var val=ta.value, MIN=140;
+        var matchDash=val.match(/^-(.+)/);
+        if(matchDash && e.key==='Enter'){
+          e.preventDefault();
+          var fragmento=matchDash[1].trim(); if(!fragmento) return;
+          var resultado=fragmento, intentos=0;
+          while(resultado.length<MIN && intentos<200){ resultado+='. '+fragmento; intentos++; }
+          if(resultado.length>MIN) resultado=resultado.substring(0,MIN);
+          ta.value=resultado; _actualizarEstadoObs();
         }
       });
+      ta.addEventListener('blur',   function(){ _autoObs(); });
     }
   })();
 
@@ -2915,6 +3077,11 @@ document.addEventListener("DOMContentLoaded", function() {
     document.getElementById("nombreProyectoDisplay2").innerText=nombreProyecto;
     document.getElementById("totalObs").innerText=registros.length;
     document.getElementById("contadorAnexos").innerText=fotosAvanceObra.length;
+    // Reset filtros al entrar
+    ['filtroDisc','filtroImpacto','filtroEstado'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+    var resEl=document.getElementById('filtroResultado'); if(resEl) resEl.style.display='none';
+    _filteredIndices=[]; obsIndex=0; fotoIndex=0;
+    _poblarFiltroDisc();
     var _nNuevas=0, _nReiter=0;
     registros.forEach(function(r){ if((r.solicitud||'Nueva')==='Reiterada') _nReiter++; else _nNuevas++; });
     var _elN=document.getElementById('contNuevas'), _elR=document.getElementById('contReiteradas');
@@ -3042,17 +3209,18 @@ document.addEventListener("DOMContentLoaded", function() {
         var val=taReq.value, MIN=50;
         if(val.length>=MIN) return;
         if(val.trim()==='...'){
-          var base='Sin requerimientos adicionales que registrar en este punto de la visita técnica';
+          var base='Sin requerimientos adicionales que registrar en este punto de la visita tecnica';
           taReq.value = base + '.'.repeat(Math.max(0,MIN-base.length));
-          updateReqContador();
+          updateReqContador(); return true;
         }
+        return false;
       }
       if(taReq){
+        // Atajo '...' es código oculto — no se muestra botón visible
+        taReq.addEventListener('input',  function(){ _autocompletarReq(); });
         taReq.addEventListener('keyup', function(e){
+          _autocompletarReq();
           var val=taReq.value, MIN=50;
-          if(val.length>=MIN) return;
-          if(val.trim()==='...') _autocompletarReq();
-          // Atajo "-texto" + Enter
           var matchD=val.match(/^-(.+)/);
           if(matchD && e.key==='Enter'){
             e.preventDefault();
@@ -3278,15 +3446,106 @@ document.addEventListener("DOMContentLoaded", function() {
   });
 
   // CARRUSEL
-  document.getElementById("btnObsAnterior").addEventListener("click",function(){ if(obsIndex>0){obsIndex--;fotoIndex=0;renderCarrusel();} });
-  document.getElementById("btnObsSiguiente").addEventListener("click",function(){ if(obsIndex<registros.length-1){obsIndex++;fotoIndex=0;renderCarrusel();} });
+  // ===== FILTROS DE OBSERVACIONES =====
+  var _filteredIndices = []; // indices into registros[] after filtering
+
+  function _poblarFiltroDisc(){
+    var sel = document.getElementById('filtroDisc');
+    if(!sel) return;
+    var disciplinas = [];
+    registros.forEach(function(r){ if(r.disciplina && disciplinas.indexOf(r.disciplina)===-1) disciplinas.push(r.disciplina); });
+    disciplinas.sort();
+    // Reset options keeping first
+    sel.innerHTML = '<option value="">Disciplina: Todas</option>';
+    disciplinas.forEach(function(d){
+      var opt = document.createElement('option'); opt.value=d; opt.textContent=d; sel.appendChild(opt);
+    });
+  }
+
+  function _aplicarFiltros(){
+    var fDisc    = (document.getElementById('filtroDisc')||{}).value    || '';
+    var fImpacto = (document.getElementById('filtroImpacto')||{}).value || '';
+    var fEstado  = (document.getElementById('filtroEstado')||{}).value  || '';
+    _filteredIndices = [];
+    registros.forEach(function(r, i){
+      if(fDisc    && r.disciplina !== fDisc)           return;
+      if(fImpacto && r.impacto    !== fImpacto)        return;
+      if(fEstado  && (r.solicitud||'Nueva') !== fEstado) return;
+      _filteredIndices.push(i);
+    });
+    // Resultado
+    var resEl = document.getElementById('filtroResultado');
+    var hayFiltro = fDisc||fImpacto||fEstado;
+    if(resEl){
+      if(hayFiltro){
+        resEl.style.display='block';
+        resEl.innerHTML = '<strong style="color:#1565c0;">'+_filteredIndices.length+'</strong> de '+registros.length+' observaciones'+
+          (fDisc?' · '+fDisc:'')+(fImpacto?' · Impacto: '+fImpacto:'')+(fEstado?' · '+fEstado:'');
+      } else {
+        resEl.style.display='none';
+      }
+    }
+    // Reset index to first result
+    obsIndex = _filteredIndices.length > 0 ? _filteredIndices[0] : 0;
+    fotoIndex = 0;
+    renderCarrusel();
+  }
+
+  function _getActiveList(){
+    // Returns array of registros indices currently shown
+    var fDisc    = (document.getElementById('filtroDisc')||{}).value    || '';
+    var fImpacto = (document.getElementById('filtroImpacto')||{}).value || '';
+    var fEstado  = (document.getElementById('filtroEstado')||{}).value  || '';
+    if(!fDisc && !fImpacto && !fEstado) return registros.map(function(_,i){return i;});
+    return _filteredIndices;
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){});
+  // Wire up filter selects (deferred so elements exist)
+  setTimeout(function(){
+    ['filtroDisc','filtroImpacto','filtroEstado'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.addEventListener('change', _aplicarFiltros);
+    });
+    var btnLimpiar = document.getElementById('btnLimpiarFiltros');
+    if(btnLimpiar) btnLimpiar.addEventListener('click', function(){
+      ['filtroDisc','filtroImpacto','filtroEstado'].forEach(function(id){
+        var el=document.getElementById(id); if(el) el.value='';
+      });
+      var resEl=document.getElementById('filtroResultado'); if(resEl) resEl.style.display='none';
+      _filteredIndices=[];
+      obsIndex=0; fotoIndex=0; renderCarrusel();
+    });
+  }, 300);
+
+  document.getElementById("btnObsAnterior").addEventListener("click",function(){
+    var list = _getActiveList();
+    var pos = list.indexOf(obsIndex);
+    if(pos > 0){ obsIndex=list[pos-1]; fotoIndex=0; renderCarrusel(); }
+  });
+  document.getElementById("btnObsSiguiente").addEventListener("click",function(){
+    var list = _getActiveList();
+    var pos = list.indexOf(obsIndex);
+    if(pos < list.length-1){ obsIndex=list[pos+1]; fotoIndex=0; renderCarrusel(); }
+  });
 
   function renderCarrusel(){
-    var r=registros[obsIndex]; var total=registros.length;
+    var list = _getActiveList();
+    if(list.length===0){
+      document.getElementById('obsCard').innerHTML='<p style="text-align:center;color:#aaa;padding:20px;">Sin observaciones con los filtros seleccionados.</p>';
+      document.getElementById('obsIndicador').innerText='0 / 0';
+      document.getElementById('btnObsAnterior').disabled=true;
+      document.getElementById('btnObsSiguiente').disabled=true;
+      return;
+    }
+    // Ensure obsIndex is in the filtered list
+    if(list.indexOf(obsIndex)===-1) obsIndex=list[0];
+    var pos = list.indexOf(obsIndex);
+    var r=registros[obsIndex]; var total=list.length;
     var fotos=r.fotos||(r.foto?[r.foto]:[]);
-    document.getElementById("obsIndicador").innerText=(obsIndex+1)+' / '+total;
-    document.getElementById("btnObsAnterior").disabled=(obsIndex===0);
-    document.getElementById("btnObsSiguiente").disabled=(obsIndex===total-1);
+    document.getElementById("obsIndicador").innerText=(pos+1)+' / '+total;
+    document.getElementById("btnObsAnterior").disabled=(pos===0);
+    document.getElementById("btnObsSiguiente").disabled=(pos===total-1);
     var ci={'Critico':'impacto-critico','Crítico':'impacto-critico','Alto':'impacto-alto','Medio':'impacto-medio','Bajo':'impacto-bajo'}[r.impacto]||'';
     var fHTML='';
     if(fotos.length>0){
@@ -3302,11 +3561,12 @@ document.addEventListener("DOMContentLoaded", function() {
     var resp=r.responsable?'<p><strong>Responsable:</strong> '+r.responsable+'</p>':'';
     actualizarLabelFotosObs(r);
     var rCurr=registros[obsIndex];
-    var obsNombreDisp = (rCurr.disciplina||'')+((rCurr.disciplina&&rCurr.lugar)?' — ':'')+(rCurr.lugar||'');
+    var _coordDisp = (rCurr.coordDisciplinas&&rCurr.coordDisciplinas.length>0?' [​'+rCurr.coordDisciplinas.join('/')+']':'');
+    var obsNombreDisp = (rCurr.disciplina||'')+_coordDisp+((rCurr.disciplina&&rCurr.lugar)?' — ':'')+(rCurr.lugar||'');
     document.getElementById("obsCard").innerHTML=
       '<h3>Observacion #'+(obsIndex+1)+(obsNombreDisp?' <span style="font-size:11px;color:#888;font-weight:400;">'+obsNombreDisp+'</span>':'')+"</h3>"
       +'<p><strong>Fecha:</strong> '+r.fecha+'</p>'
-      +'<p><strong>Disciplina:</strong> '+r.disciplina+'</p>'
+      +'<p><strong>Disciplina:</strong> '+r.disciplina+(r.coordDisciplinas&&r.coordDisciplinas.length>0?' <span style="color:#e65100;font-size:11px;font-weight:600;">→ '+r.coordDisciplinas.join(' / ')+'</span>':'')+'</p>'
       +'<p><strong>Lugar:</strong> '+r.lugar+'</p>'
       +resp
       +'<p><strong>Impacto:</strong> <span class="'+ci+'">'+r.impacto+'</span></p>'
@@ -3549,7 +3809,7 @@ document.addEventListener("DOMContentLoaded", function() {
     var anioLabel=String(new Date().getFullYear());
     doc.text(anioLabel, pw/2, 264, {align:'center'});
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(150,150,150);
-    doc.text('Sistema de Visita Técnica de Obra — v4.0', pw/2, 271, {align:'center'});
+    doc.text('Sistema de Visita Técnica de Obra — v4.1', pw/2, 271, {align:'center'});
 
     // Otro Profesional ya incluido en filas2 arriba
 
@@ -3568,7 +3828,8 @@ document.addEventListener("DOMContentLoaded", function() {
     tocEntries.push({num:'2.', titulo:'INTRODUCCIÓN', pag:3});
     tocEntries.push({num:'3.', titulo:'LOCALIZACIÓN DEL PROYECTO Y CONDICIONES AMBIENTALES', pag:4});
     registros.forEach(function(r,i){
-      var obsNombre = (r.disciplina||'OBS')+' — '+(r.lugar||'Ubicación');
+      var _coordTOC = (r.coordDisciplinas&&r.coordDisciplinas.length>0?' ['+r.coordDisciplinas.join('/')+']':'');
+      var obsNombre = (r.disciplina||'OBS')+_coordTOC+' — '+(r.lugar||'Ubicación');
       tocEntries.push({num:'4.'+(i+1)+'.', titulo:'OBSERVACIÓN #'+(i+1)+': '+obsNombre.toUpperCase(), pag:5+i});
     });
     tocEntries.push({num:'5.', titulo:'ESTADÍSTICAS DEL PROYECTO', pag:5+registros.length});
@@ -3838,12 +4099,21 @@ document.addEventListener("DOMContentLoaded", function() {
 
       pie(4, totalPags);
 
-      // ===== OBSERVACIONES =====
-      registros.forEach(function(r,idx){
+      // ===== OBSERVACIONES (ordenadas por disciplina) =====
+      var _ordenDisciplinas = ['Arquitectura','Estructura','Electrica','Hidraulica','HVAC','RCI','Iluminacion','Seguridad Electronica','Comunicaciones','Obra','Coordinacion','Orden y Aseo','SST','Avances de Obra'];
+      var _registrosOrdenados = registros.slice().sort(function(a,b){
+        var ia = _ordenDisciplinas.indexOf(a.disciplina);
+        var ib = _ordenDisciplinas.indexOf(b.disciplina);
+        if(ia === -1) ia = 999;
+        if(ib === -1) ib = 999;
+        return ia - ib;
+      });
+      _registrosOrdenados.forEach(function(r,idx){
       doc.addPage(); enc();
       var pag=idx+5; y=18;
       // Título
-      var obsNombrePDF = ((r.disciplina||'') + ' — ' + (r.lugar||'')).toUpperCase();
+      var _coordPDF = (r.coordDisciplinas&&r.coordDisciplinas.length>0?' ['+r.coordDisciplinas.join('/')+']':'');
+      var obsNombrePDF = ((r.disciplina||'')+_coordPDF+' — '+(r.lugar||'')).toUpperCase();
       doc.setFillColor(198,40,40); doc.rect(10,y,190,11,'F');
       doc.setFontSize(12); doc.setFont(undefined,'bold'); doc.setTextColor(255,255,255);
       doc.text("OBSERVACION #"+(idx+1),15,y+7.5);
@@ -3862,7 +4132,7 @@ document.addEventListener("DOMContentLoaded", function() {
       var metaRows=[
         {k:'Fecha:',       v:r.fecha||'-',          color:null},
         {k:'Usuario:',     v:r.usuario||'-',         color:null},
-        {k:'Disciplina:',  v:r.disciplina||'-',      color:null},
+        {k:'Disciplina:',  v:(r.disciplina||'-'), vCoord:(r.coordDisciplinas&&r.coordDisciplinas.length>0?r.coordDisciplinas.join(' / '):''),      color:null, isCoord:true},
         {k:'Lugar:',       v:(r.lugar||'-'),          color:null, wrap:true},
         {k:'Responsable:', v:r.responsable||'-',     color:null},
       ];
@@ -3872,7 +4142,27 @@ document.addEventListener("DOMContentLoaded", function() {
       metaRows.forEach(function(row){
         doc.setFont(undefined,'bold'); doc.setFontSize(9); doc.setTextColor(60,60,60);
         doc.text(row.k, 15, y);
-        if(row.wrap){
+        if(row.isCoord && row.vCoord){
+          // Disciplina principal en negro
+          doc.setFont(undefined,'bold'); doc.setTextColor(30,30,30);
+          doc.text(String(row.v), LBL, y);
+          var disW = doc.getTextWidth(String(row.v));
+          // Separador " > " en gris
+          doc.setFont(undefined,'normal'); doc.setTextColor(120,120,120);
+          doc.text(' > ', LBL + disW, y);
+          var sepW = doc.getTextWidth(' > ');
+          // Sub-disciplinas en naranja
+          doc.setFont(undefined,'bold'); doc.setTextColor(198,80,0);
+          var coordTxt = String(row.vCoord);
+          var coordLines = doc.splitTextToSize(coordTxt, 145 - disW - sepW);
+          doc.text(coordLines[0]||coordTxt, LBL + disW + sepW, y);
+          if(coordLines.length > 1){
+            y += 5.5;
+            doc.text(coordLines.slice(1).join(' '), LBL, y);
+          }
+          doc.setTextColor(0,0,0);
+          y += 5.5;
+        } else if(row.wrap){
           var wrappedLines = doc.splitTextToSize(row.v, 145);
           doc.setFont(undefined,'normal'); doc.setTextColor(0,0,0);
           doc.text(wrappedLines, LBL, y);
@@ -4996,15 +5286,17 @@ document.addEventListener("DOMContentLoaded", function() {
       var val=inp.value, MIN=50;
       if(val.length>=MIN) return;
       if(val.trim()==='...'){
-        var base='Se realizó la visita técnica de obra registrando las observaciones correspondientes al período. Las condiciones generales del proyecto fueron evaluadas conforme a los criterios técnicos establecidos';
+        var base='Se realizo la visita tecnica de obra registrando las observaciones correspondientes al periodo. Las condiciones generales del proyecto fueron evaluadas conforme a los criterios tecnicos establecidos';
         inp.value = base.substring(0, Math.max(MIN, base.length));
-        updateComentario();
+        updateComentario(); return true;
       }
+      return false;
     }
+    // Atajo '...' es código oculto — no se muestra botón visible
+    inp.addEventListener('input',  function(){ _autocompletarComentario(); });
     inp.addEventListener('keyup', function(e){
+      _autocompletarComentario();
       var val=inp.value, MIN=50;
-      if(val.length>=MIN) return;
-      if(val.trim()==='...') _autocompletarComentario();
       var matchD=val.match(/^-(.+)/);
       if(matchD && e.key==='Enter'){
         e.preventDefault();
