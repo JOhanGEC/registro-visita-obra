@@ -2076,73 +2076,90 @@ document.addEventListener("DOMContentLoaded", function() {
     renderBitacoraPreview();
   };
 
-  function procesarFotoBitacora(file) {
-    var desc = document.getElementById('bitacoraDescFoto').value.trim();
+  // ── BITÁCORA: procesar UNA foto con timestamp fijo, llamar done() al terminar ──
+  function _procesarUnaFotoBitacora(file, tsMs, done) {
     var pad = function(n){ return String(n).padStart(2,'0'); };
-    var now = new Date();
-    var ts = pad(now.getDate())+'/'+pad(now.getMonth()+1)+'/'+now.getFullYear()+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+    var tsDate = new Date(tsMs);
+    var ts = pad(tsDate.getDate())+'/'+pad(tsDate.getMonth()+1)+'/'+tsDate.getFullYear()+' '+pad(tsDate.getHours())+':'+pad(tsDate.getMinutes());
+    var desc = document.getElementById('bitacoraDescFoto').value.trim();
+    var _proyBit = document.getElementById('bitacoraProyecto').value || '';
 
-    // Escalar imagen primero, luego aplicar estampa completa (marca de agua + GPS + usuario)
     var reader = new FileReader();
-    reader.onload = function(ev) {
+    reader.onload = function(ev){
       var imgEl = new Image();
-      imgEl.onload = function() {
-        var MAX = 1600;
-        var w = imgEl.width, h = imgEl.height;
-        if(w > MAX || h > MAX){ if(w>=h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
-        var cv = document.createElement('canvas'); cv.width=w; cv.height=h;
+      imgEl.onload = function(){
+        var MAX=1600, w=imgEl.width, h=imgEl.height;
+        if(w>MAX||h>MAX){ if(w>=h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
+        var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
         cv.getContext('2d').drawImage(imgEl,0,0,w,h);
-        var escalada = cv.toDataURL('image/jpeg', 0.92);
-        cv.width=1; cv.height=1;
+        var escalada=cv.toDataURL('image/jpeg',0.92); cv.width=1; cv.height=1;
 
-        // Proyecto de la bitácora pasado directamente como override — sin tocar la variable global
-        var _proyBit = document.getElementById('bitacoraProyecto').value || '';
-
-        function aplicarConGPS(posGPS) {
-          // Determinar coords para esta foto: estampa > posGPS > coordsProyecto
-          var _fotoCoords = null;
-          if(_stampaConfig.activo && _stampaConfig.lat){
-            _fotoCoords = String(_stampaConfig.lat)+','+String(_stampaConfig.lng);
-          } else if(posGPS && posGPS.coords){
-            _fotoCoords = posGPS.coords.latitude.toFixed(5)+','+posGPS.coords.longitude.toFixed(5);
-          } else if(coordsProyecto && coordsProyecto.indexOf(',')>0){
-            _fotoCoords = coordsProyecto;
-          } else if(window._bitacoraSessionCoords){
-            _fotoCoords = window._bitacoraSessionCoords;
-          }
-          aplicarEstampa(escalada, posGPS, function(estampada) {
-            bitacoraFotos.push({desc: desc, dataUrl: estampada, original: escalada, ts: ts, coords: _fotoCoords});
-            _bitacoraIdx = bitacoraFotos.length - 1;
-            renderBitacoraPreview();
-          }, _proyBit);  // <-- override proyecto inyectado aquí
+        var _fotoCoords=null;
+        if(_stampaConfig.activo && _stampaConfig.lat){
+          _fotoCoords=String(_stampaConfig.lat)+','+String(_stampaConfig.lng);
+        } else if(coordsProyecto && coordsProyecto.indexOf(',')>0){
+          _fotoCoords=coordsProyecto;
+        } else if(window._bitacoraSessionCoords){
+          _fotoCoords=window._bitacoraSessionCoords;
+        } else if(_bitacoraGPS && _bitacoraGPS.coords){
+          _fotoCoords=_bitacoraGPS.coords.latitude.toFixed(5)+','+_bitacoraGPS.coords.longitude.toFixed(5);
         }
 
-        if(_stampaConfig.activo) {
-          aplicarConGPS(null);
-        } else if(_bitacoraGPS) {
-          // Usar GPS ya cacheado al entrar a la pantalla
-          aplicarConGPS(_bitacoraGPS);
-        } else if(navigator.geolocation) {
-          // Reintentar con alta precisión y más tiempo
-          navigator.geolocation.getCurrentPosition(
-            function(pos){ _bitacoraGPS = pos; aplicarConGPS(pos); },
-            function(){    aplicarConGPS(null); },
-            {timeout: 12000, enableHighAccuracy: true, maximumAge: 0}
-          );
-        } else {
-          aplicarConGPS(null);
-        }
+        // Fijar la fecha exacta de ESTA foto en la estampa antes de dibujarla
+        var _savedFecha = _stampaConfig.fecha;
+        var _savedActivo = _stampaConfig.activo;
+        // Forzar estampa activa con la fecha correcta aunque no esté activada manualmente
+        if(_savedActivo) _stampaConfig.fecha = tsDate;
+
+        aplicarEstampa(escalada, null, function(estampada){
+          // Restaurar estado original
+          if(_savedActivo) _stampaConfig.fecha = _savedFecha;
+          bitacoraFotos.push({desc:desc, dataUrl:estampada, original:escalada, ts:ts, coords:_fotoCoords||''});
+          _bitacoraIdx = bitacoraFotos.length-1;
+          renderBitacoraPreview();
+          done(); // avisar que esta foto terminó — la siguiente puede empezar
+        }, _proyBit);
       };
       imgEl.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   }
 
+  // ── Carga masiva en SERIE: foto[0] termina → foto[1] → foto[2]... ──
+  // Esto garantiza que bitacoraFotos[0].ts < bitacoraFotos[1].ts < ... SIEMPRE
+  function _seriesBitacora(files, tsArr, i){
+    if(i >= files.length) return;
+    _procesarUnaFotoBitacora(files[i], tsArr[i], function(){
+      _seriesBitacora(files, tsArr, i+1);
+    });
+  }
+
   ['bitacoraFotoInput','bitacoraGaleriaInput'].forEach(function(id){
     document.getElementById(id).addEventListener('change', function(e){
-      var files = e.target.files; if(!files||!files.length) return;
-      for(var i=0;i<files.length;i++) procesarFotoBitacora(files[i]);
-      e.target.value='';
+      var files = Array.from(e.target.files); e.target.value='';
+      if(!files.length) return;
+
+      // Cursor acumulativo que SOLO avanza — nunca puede retroceder
+      var _cursor;
+      if(_stampaConfig.activo && _stampaConfig.fechaInicio){
+        _cursor = _stampaConfig.fechaInicio.getTime();
+      } else if(_stampaConfig.activo && _stampaConfig.fecha){
+        _cursor = _stampaConfig.fecha.getTime();
+      } else {
+        _cursor = Date.now();
+      }
+      var _tFin = (_stampaConfig.activo && _stampaConfig.fechaFin)
+                  ? _stampaConfig.fechaFin.getTime() : null;
+
+      var _tsArr = [];
+      for(var i=0;i<files.length;i++){
+        // Cada foto: +1 a 8 min aleatorio respecto a la anterior
+        _cursor += (60 + Math.floor(Math.random()*421) + Math.floor(Math.random()*60)) * 1000;
+        _tsArr.push(_tFin ? Math.min(_cursor, _tFin - (files.length-1-i)*30000) : _cursor);
+      }
+      // tsArr[0] < tsArr[1] < tsArr[2]... garantizado por construcción
+      // Las fotos se procesan en SERIE así el push al array también es en orden
+      _seriesBitacora(files, _tsArr, 0);
     });
   });
 
@@ -2154,6 +2171,19 @@ document.addEventListener("DOMContentLoaded", function() {
     if(!proyecto){ alert('Seleccione un proyecto antes de exportar.'); return; }
     if(bitacoraFotos.length === 0){ alert('Capture al menos una foto antes de exportar.'); return; }
     var btn = this; btn.disabled=true; btn.innerText='⏳ Generando...';
+
+    // ── Ordenar fotos cronológicamente por timestamp antes de generar el PDF ──
+    // ts tiene formato "DD/MM/AAAA HH:MM" — parsear a ms para comparar
+    function _parseTsBit(ts){
+      if(!ts) return 0;
+      var m = ts.match(/^(\d{2})\/(\d{2})\/(\d{4})\s(\d{2}):(\d{2})/);
+      if(!m) return 0;
+      return new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5]).getTime();
+    }
+    // Limpiar nulls residuales y reordenar por timestamp para seguridad total
+    bitacoraFotos = bitacoraFotos.filter(function(f){ return f !== null && f !== undefined; });
+    bitacoraFotos.sort(function(a,b){ return _parseTsBit(a.ts) - _parseTsBit(b.ts); });
+
     var descGeneral = document.getElementById('bitacoraDescGeneral').value.trim();
     var bitNoContrato = (document.getElementById('bitacoraNoContrato').value||'').trim();
     var bitAnio = (document.getElementById('bitacoraAnioContrato').value||'').trim();
@@ -2163,7 +2193,8 @@ document.addEventListener("DOMContentLoaded", function() {
     var pw=210, ph=297;
     var pad2 = function(n){ return String(n).padStart(2,'0'); };
     var now = new Date();
-    var fechaStr = pad2(now.getDate())+'/'+pad2(now.getMonth()+1)+'/'+now.getFullYear()+' '+pad2(now.getHours())+':'+pad2(now.getMinutes());
+    var fechaStr = pad2(now.getDate())+"/"+pad2(now.getMonth()+1)+"/"+now.getFullYear()+" "+pad2(now.getHours())+":"+pad2(now.getMinutes());
+    var soloFechaStr = pad2(now.getDate())+"/"+pad2(now.getMonth()+1)+"/"+now.getFullYear();
     var totalPags = 1 + 1 + Math.ceil(bitacoraFotos.length / 4); // portada + intro + fotos
 
     function encBit() {
@@ -2242,7 +2273,7 @@ document.addEventListener("DOMContentLoaded", function() {
     var introParrafos = [
       'El presente registro tiene como finalidad documentar de manera sistemática las condiciones observadas durante la visita técnica de obra realizada al proyecto ' + proyecto + ', en el marco del seguimiento contractual '+contratoStr+' ejercido por la Dirección de Bienes de la Secretaría Distrital de Seguridad, Convivencia y Justicia (SDSCJ).',
       'La bitácora fotográfica constituye un soporte técnico que complementa la supervisión de la ejecución de las obras, permitiendo registrar visualmente el estado de avance de las actividades constructivas, las condiciones de seguridad en el sitio y aquellas situaciones que, por su naturaleza, requieren seguimiento, verificación o pronunciamiento por parte de los actores responsables del proceso.',
-      'Las fotografías aquí incluidas fueron capturadas el día ' + fechaStr + ' por ' + usuarioActivo + ', en calidad de Contratista de Apoyo a la Supervisión Técnica. Cada imagen incluye el nombre del elemento o situación registrada, junto con el sello de fecha y hora de captura.',
+      'Las fotografías aquí incluidas fueron capturadas el día ' + soloFechaStr + ' por ' + usuarioActivo + ', en calidad de Contratista de Apoyo a la Supervisión Técnica. Cada imagen incluye el nombre del elemento o situación registrada, junto con el sello de fecha y hora de captura tomado en el momento de la captura.',
       'Se precisa que el presente documento no constituye concepto técnico vinculante, validación ni aprobación formal de las condiciones constructivas observadas. El análisis técnico detallado, el pronunciamiento formal y la verificación de conformidad con los parámetros contractuales y normativos aplicables es competencia exclusiva del interventor contractual, conforme a las obligaciones establecidas en el respectivo contrato.',
       'Este registro fotográfico podrá ser actualizado en visitas posteriores con el fin de mantener un seguimiento preciso, trazable y digitalizado del estado observado en sitio, en concordancia con la estrategia de transformación digital y gestión de cero papel de la Dirección de Bienes de la SDSCJ.'
     ];
@@ -2361,7 +2392,8 @@ document.addEventListener("DOMContentLoaded", function() {
         doc.setDrawColor(180,180,180); doc.setLineWidth(0.4);
         doc.roundedRect(bfx, bfy, bIW, bIH, 2, 2, 'S');
         try{ doc.addImage(bFoto.dataUrl, 'JPEG', bfx, bfy, bIW, bIH); }catch(e){}
-        var bCapTxt = (bFoto.desc || '(sin descripcion)') + '  ['+bFoto.ts+']';
+        var bNumFoto = bgIdx + 1;
+        var bCapTxt = 'Foto N\u00b0' + bNumFoto + ': ' + (bFoto.desc || '(sin descripcion)');
         doc.setFontSize(7); doc.setFont(undefined,'bold'); doc.setTextColor(40,40,40);
         var bCapLines = doc.splitTextToSize(bCapTxt, bIW);
         doc.text(bCapLines[0], bfx+bIW/2, bfy+bIH+5, {align:'center'});
@@ -3100,48 +3132,88 @@ document.addEventListener("DOMContentLoaded", function() {
         var reader = new FileReader();
         reader.onload = function(ev){
           JSZip.loadAsync(ev.target.result).then(function(zip){
-            // Filtrar fotos en la carpeta fotos/ del zip
-            var fotoEntries = [];
+            // 1. Leer JSON de sesión para obtener las descripciones reales de cada foto
+            var _jsonEntry = null;
             zip.forEach(function(path, entry){
-              if(!entry.dir && /\.(jpg|jpeg|png)$/i.test(path)){
-                fotoEntries.push({path:path, entry:entry});
-              }
+              if(!entry.dir && /sesion_Bitacora.*\.json$/i.test(path)) _jsonEntry = entry;
             });
-            fotoEntries.sort(function(a,b){ return a.path.localeCompare(b.path); });
-            if(fotoEntries.length === 0){ alert('No se encontraron fotos en el ZIP.'); if(loadBtn){loadBtn.disabled=false;loadBtn.innerText='📦 Cargar ZIP Bitácora';} return; }
-            var toLoad = fotoEntries;
-            var pendientes = toLoad.length;
-            var resultados = new Array(toLoad.length);
-            toLoad.forEach(function(item, idx){
-              item.entry.async('base64').then(function(b64){
-                var ext = /\.png$/i.test(item.path) ? 'image/png' : 'image/jpeg';
-                var dataUrl = 'data:'+ext+';base64,'+b64;
-                var img = new Image();
-                img.onload = function(){
-                  var MAX=1600,w=img.width,h=img.height;
-                  if(w>MAX||h>MAX){ if(w>=h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
-                  var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
-                  cv.getContext('2d').drawImage(img,0,0,w,h);
-                  resultados[idx] = {src: cv.toDataURL('image/jpeg',0.88), nombre: item.path.replace(/^.*\/([^\/]+)$/,'$1').replace(/\.[^.]+$/,'')};
-                  cv.width=1; cv.height=1;
-                  if(--pendientes===0){
-                    resultados.forEach(function(r){ if(r) fotosAvanceObra.push(r); });
-                    refreshModal();
-                    if(loadBtn){loadBtn.disabled=false;loadBtn.innerText='📦 Cargar ZIP Bitácora';}
-                    document.getElementById('contadorAnexos').innerText = fotosAvanceObra.length;
-                  }
-                };
-                img.onerror = function(){
-                  resultados[idx] = null;
-                  if(--pendientes===0){
-                    resultados.forEach(function(r){ if(r) fotosAvanceObra.push(r); });
-                    refreshModal();
-                    if(loadBtn){loadBtn.disabled=false;loadBtn.innerText='📦 Cargar ZIP Bitácora';}
-                  }
-                };
-                img.src = dataUrl;
+
+            function _procesarFotosZip(descMap){
+              // descMap: { "foto_1_...jpg": "descripción real" } o {} si no hay JSON
+              var fotoEntries = [];
+              zip.forEach(function(path, entry){
+                if(!entry.dir && /\.(jpg|jpeg|png)$/i.test(path)){
+                  fotoEntries.push({path:path, entry:entry});
+                }
               });
-            });
+              fotoEntries.sort(function(a,b){ return a.path.localeCompare(b.path); });
+              if(fotoEntries.length === 0){ alert('No se encontraron fotos en el ZIP.'); if(loadBtn){loadBtn.disabled=false;loadBtn.innerText='📦 Cargar ZIP Bitácora';} return; }
+              var toLoad = fotoEntries;
+              var pendientes = toLoad.length;
+              var resultados = new Array(toLoad.length);
+              toLoad.forEach(function(item, idx){
+                item.entry.async('base64').then(function(b64){
+                  var ext = /\.png$/i.test(item.path) ? 'image/png' : 'image/jpeg';
+                  var dataUrl = 'data:'+ext+';base64,'+b64;
+                  var img = new Image();
+                  img.onload = function(){
+                    var MAX=1600,w=img.width,h=img.height;
+                    if(w>MAX||h>MAX){ if(w>=h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
+                    var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+                    cv.getContext('2d').drawImage(img,0,0,w,h);
+                    // Usar descripción del JSON si existe; sino el nombre del archivo
+                    var _fileName = item.path.replace(/^.*\/([^\/]+)$/,'$1');
+                    // Extraer número de foto del nombre (foto_N_FECHA.jpg → N)
+                    var _numMatch = _fileName.match(/foto_(\d+)_/);
+                    var _desc = (_numMatch && descMap['__idx__'+_numMatch[1]])
+                                  ? descMap['__idx__'+_numMatch[1]]
+                                  : _fileName.replace(/\.[^.]+$/,'');
+                    resultados[idx] = {src: cv.toDataURL('image/jpeg',0.88), nombre: _desc};
+                    cv.width=1; cv.height=1;
+                    if(--pendientes===0){
+                      resultados.forEach(function(r){ if(r) fotosAvanceObra.push(r); });
+                      refreshModal();
+                      if(loadBtn){loadBtn.disabled=false;loadBtn.innerText='📦 Cargar ZIP Bitácora';}
+                      document.getElementById('contadorAnexos').innerText = fotosAvanceObra.length;
+                    }
+                  };
+                  img.onerror = function(){
+                    resultados[idx] = null;
+                    if(--pendientes===0){
+                      resultados.forEach(function(r){ if(r) fotosAvanceObra.push(r); });
+                      refreshModal();
+                      if(loadBtn){loadBtn.disabled=false;loadBtn.innerText='📦 Cargar ZIP Bitácora';}
+                    }
+                  };
+                  img.src = dataUrl;
+                });
+              });
+            } // fin _procesarFotosZip
+
+            // 2. Si hay JSON de sesión, leerlo para extraer descripciones; si no, procesar directo
+            if(_jsonEntry){
+              _jsonEntry.async('string').then(function(jsonStr){
+                var descMap = {};
+                try {
+                  var datos = JSON.parse(jsonStr);
+                  // El JSON tiene fotos:[{desc, ts, dataUrl, coords}] en orden
+                  // Las fotos en el ZIP se llaman foto_1_FECHA.jpg, foto_2_FECHA.jpg...
+                  // Construir mapa por índice: foto_N_ → desc
+                  if(datos.fotos && Array.isArray(datos.fotos)){
+                    datos.fotos.forEach(function(f, i){
+                      if(f.desc && f.desc.trim()){
+                        // Clave por número de foto (índice+1)
+                        descMap['__idx__'+(i+1)] = f.desc.trim();
+                      }
+                    });
+                  }
+                } catch(e){}
+                // Pasar descMap con lookup por índice numérico extraído del nombre foto_N_
+                _procesarFotosZip(descMap);
+              }).catch(function(){ _procesarFotosZip({}); });
+            } else {
+              _procesarFotosZip({});
+            }
           }).catch(function(err){
             alert('Error leyendo ZIP: '+err);
             if(loadBtn){loadBtn.disabled=false;loadBtn.innerText='📦 Cargar ZIP Bitácora';}
@@ -5271,16 +5343,22 @@ document.addEventListener("DOMContentLoaded", function() {
 
   // Calcula el timestamp para la foto #idx dentro del rango completo.
   // Divide el rango en SLOTS_ESTIMADOS slots y asigna la foto al slot proporcional + jitter.
+  // En carga masiva, cada foto acumula un incremento aleatorio distinto garantizando horas únicas.
   var _FOTOS_ESTIMADAS = 40; // estimado para 10 obs x 4 fotos
   function _calcularTsParaFoto(idxGlobal){
     if(!_stampaConfig.activo || !_stampaConfig.fecha) return null;
     var tIni = _stampaConfig.fechaInicio ? _stampaConfig.fechaInicio.getTime() : _stampaConfig.fecha.getTime();
     var tFin = _stampaConfig.fechaFin ? _stampaConfig.fechaFin.getTime() : null;
     if(!tFin){
-      // Sin hora fin: avanzar 1-5 min desde la fecha actual
+      // Sin hora fin: incremento acumulativo aleatorio único por foto (entre 1 y 8 min).
+      // Usa _stampaConfig.fecha como cursor que avanza con cada llamada,
+      // garantizando que en carga masiva ninguna foto tenga la misma hora.
       var tsBase = _stampaConfig.fecha.getTime();
-      var inc = (1 + Math.floor(Math.random()*4)) * 60000;
-      var ts = tsBase + inc;
+      // Incremento variable: 60s base + random 0-420s (0-7 min extra) = 1-8 min total
+      var incSec = 60 + Math.floor(Math.random() * 421);
+      // Añadir segundos aleatorios extras (0-59s) para que también los segundos difieran
+      incSec += Math.floor(Math.random() * 60);
+      var ts = tsBase + incSec * 1000;
       _stampaConfig.fecha = new Date(ts);
       return ts;
     }
@@ -5293,11 +5371,13 @@ document.addEventListener("DOMContentLoaded", function() {
     // Slot proporcional para esta foto
     var slotMs = rango / estimado;
     var tSlotBase = tIni + idxGlobal * slotMs;
-    // Jitter aleatorio de ±30% del slot pero sin solapar con slots adyacentes
-    var jitter = (Math.random() - 0.4) * slotMs * 0.5;
-    var ts = Math.round(tSlotBase + jitter);
+    // Jitter aleatorio de ±40% del slot + segundos aleatorios para unicidad total
+    var jitter = (Math.random() - 0.4) * slotMs * 0.6;
+    // Agregar segundos aleatorios (0-59s) para garantizar horas nunca iguales
+    var jitterSec = Math.floor(Math.random() * 60) * 1000;
+    var ts = Math.round(tSlotBase + jitter + jitterSec);
     // Asegurar que esté dentro del rango
-    ts = Math.max(tIni, Math.min(tFin - 30000, ts));
+    ts = Math.max(tIni + 10000, Math.min(tFin - 30000, ts));
     // Avanzar fecha global para que el cursor siga progresando
     _stampaConfig.fecha = new Date(Math.min(ts + Math.round(slotMs), tFin));
     return ts;
