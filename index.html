@@ -1940,7 +1940,12 @@ document.addEventListener("DOMContentLoaded", function() {
           actualizarContador();
           if(document.getElementById("contadorReq")) document.getElementById("contadorReq").innerText=requerimientos.length;
           var _cadEl=document.getElementById('contadorAnexosDocs'); if(_cadEl) _cadEl.innerText=(anexosDocs||[]).length;
-          var _cdEl=document.getElementById('contratoDisplay'); if(_cdEl) _cdEl.innerText=(noContrato?noContrato+'-':'')+anioContrato;
+          var _cdEl=document.getElementById('contratoDisplay');
+          if(_cdEl){
+            var _cDispLoad=(noContrato?noContrato+'-':'')+anioContrato;
+            if(noContratoInterv) _cDispLoad+=' | Interv: '+noContratoInterv+'-'+anioContratoInterv;
+            _cdEl.innerText=_cDispLoad;
+          }
           alert("Sesion cargada: "+registros.length+" observaciones del proyecto "+nombreProyecto+"\n\nRevisa el año del contrato en la pantalla de Proyecto antes de exportar.");
           ir('pantallaRegistro');
         } else { alert("Archivo JSON invalido"); }
@@ -2758,10 +2763,11 @@ document.addEventListener("DOMContentLoaded", function() {
   // Anotación sobre fotos del FORMULARIO (fotosActuales)
   window._anotarFotoActual = function(idx){
     if(!fotosActuales[idx]) return;
+    // En el formulario no hay número de observación aún → etiqueta genérica
     _anotarFotoGeneral(fotosActuales[idx], function(annotated){
       fotosActuales[idx] = annotated;
       actualizarPreviewFotos();
-    });
+    }, 'Señal');
   };
 
   // AGREGAR OBSERVACIÓN
@@ -3944,7 +3950,10 @@ document.addEventListener("DOMContentLoaded", function() {
         +'<span class="foto-indicator">Foto '+(fotoIndex+1)+' de '+fotos.length+'</span>'
         +'<button '+(fotoIndex===fotos.length-1?'disabled':'')+' onclick="cambiarFoto(1)">&#9654;</button>'
         +'</div>'
-        +'<button onclick="window._anotarFoto('+obsIndex+','+fotoIndex+')" style="width:100%;margin:4px 0 0;padding:7px;border-radius:7px;border:1.5px dashed rgba(198,40,40,0.5);background:#fff5f5;color:#c62828;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;">✏️ Señalar zona en esta foto (rectángulo)</button>'
+        +'<div style="display:flex;gap:6px;margin-top:4px;">'
+        +'<button onclick="window._anotarFoto('+obsIndex+','+fotoIndex+')" style="flex:2;padding:7px;border-radius:7px;border:1.5px dashed rgba(198,40,40,0.5);background:#fff5f5;color:#c62828;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;">✏️ Señalar zona</button>'
+        +'<button onclick="window._eliminarSeñal('+obsIndex+','+fotoIndex+')" style="flex:1;padding:7px;border-radius:7px;border:1.5px solid rgba(150,150,150,0.4);background:#f8f8f8;color:#888;font-family:Montserrat,sans-serif;font-weight:600;font-size:10px;cursor:pointer;">🗑 Quitar señal</button>'
+        +'</div>'
         +'<div class="fotos-barra">'
         +fotos.map(function(_,i){ return '<span class="'+(i===fotoIndex?'activo':'')+'"></span>'; }).join('')
         +'</div></div>';
@@ -3985,50 +3994,54 @@ document.addEventListener("DOMContentLoaded", function() {
   window.cambiarFoto=function(dir){ var r=registros[obsIndex]; var fotos=r.fotos||(r.foto?[r.foto]:[]); fotoIndex=Math.max(0,Math.min(fotos.length-1,fotoIndex+dir)); renderCarrusel(); };
 
   // ===== ANOTACIÓN GENÉRICA: dibuja rectángulos sobre cualquier foto =====
-  window._anotarFotoGeneral = function(src, onSave){
+  window._anotarFotoGeneral = function(src, onSave, obsNumLabel){
+    var labelBase = obsNumLabel || 'Obs.';
     var overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;';
 
     var instrEl = document.createElement('div');
-    instrEl.style.cssText = 'color:#fff;font-family:Montserrat,sans-serif;font-size:11px;margin-bottom:8px;text-align:center;opacity:0.7;letter-spacing:0.5px;';
-    instrEl.innerText = 'Arrastra para dibujar el rectángulo · Puedes agregar varios';
+    instrEl.style.cssText = 'color:#fff;font-family:Montserrat,sans-serif;font-size:11px;margin-bottom:8px;text-align:center;opacity:0.7;letter-spacing:0.5px;flex-shrink:0;';
+    instrEl.innerText = 'Arrastra para señalar · ↩ Deshacer el último · Guardar para confirmar';
     overlay.appendChild(instrEl);
 
     var wrap = document.createElement('div');
-    wrap.style.cssText = 'position:relative;max-width:100%;max-height:68vh;display:flex;align-items:center;justify-content:center;flex-shrink:0;';
+    wrap.style.cssText = 'position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;';
 
     var img = document.createElement('img');
     img.src = src;
-    img.style.cssText = 'max-width:100%;max-height:68vh;object-fit:contain;display:block;border-radius:6px;user-select:none;pointer-events:none;';
+    img.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;display:block;border-radius:6px;user-select:none;pointer-events:none;-webkit-user-drag:none;';
+    img.draggable = false;
 
     var cvs = document.createElement('canvas');
-    cvs.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none;';
+    cvs.style.cssText = 'position:absolute;top:0;left:0;cursor:crosshair;touch-action:none;';
 
     wrap.appendChild(img); wrap.appendChild(cvs);
     overlay.appendChild(wrap);
 
     var btnRow = document.createElement('div');
-    btnRow.style.cssText = 'display:flex;gap:8px;margin-top:10px;width:100%;max-width:480px;';
+    btnRow.style.cssText = 'display:flex;gap:5px;margin-top:8px;width:100%;max-width:500px;flex-shrink:0;';
 
-    var btnSave   = document.createElement('button');
-    btnSave.innerText = '✅ Guardar anotación';
-    btnSave.style.cssText = 'flex:2;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#c62828,#a31515);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;';
+    function mkBtn(html,css){ var b=document.createElement('button'); b.innerHTML=html; b.style.cssText=css+'min-height:44px;'; return b; }
+    var btnSave  = mkBtn('✅ Guardar','flex:2;padding:10px 6px;border-radius:8px;border:none;background:linear-gradient(135deg,#c62828,#a31515);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;');
+    var btnUndo  = mkBtn('↩','flex:0 0 44px;width:44px;padding:10px 0;border-radius:8px;border:1.5px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.07);color:#fff;font-size:16px;cursor:pointer;text-align:center;');
+    var btnClear = mkBtn('🗑','flex:0 0 44px;width:44px;padding:10px 0;border-radius:8px;border:1.5px solid rgba(255,100,100,0.4);background:rgba(255,50,50,0.08);color:#ffaaaa;font-size:16px;cursor:pointer;text-align:center;');
+    var btnCancel= mkBtn('Cancelar','flex:1;padding:10px 6px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.15);background:transparent;color:rgba(255,255,255,0.45);font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;cursor:pointer;');
 
-    var btnClear  = document.createElement('button');
-    btnClear.innerText = '🗑 Borrar';
-    btnClear.style.cssText = 'flex:1;padding:10px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.07);color:#fff;font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;cursor:pointer;';
-
-    var btnCancel = document.createElement('button');
-    btnCancel.innerText = 'Cancelar';
-    btnCancel.style.cssText = 'flex:1;padding:10px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.15);background:transparent;color:rgba(255,255,255,0.45);font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;cursor:pointer;';
-
-    btnRow.appendChild(btnSave); btnRow.appendChild(btnClear); btnRow.appendChild(btnCancel);
+    [btnSave,btnUndo,btnClear,btnCancel].forEach(function(b){ btnRow.appendChild(b); });
     overlay.appendChild(btnRow);
     document.body.appendChild(overlay);
 
-    var rects=[], drawing=false, startX, startY, curX=0, curY=0;
+    var rects=[], drawing=false, startX=0, startY=0, curX=0, curY=0;
 
-    function resizeCvs(){ cvs.width=img.offsetWidth; cvs.height=img.offsetHeight; redraw(); }
+    function syncCvs(){
+      var ir=img.getBoundingClientRect(), wr=wrap.getBoundingClientRect();
+      if(ir.width===0||ir.height===0){ setTimeout(syncCvs,60); return; }
+      var offX=ir.left-wr.left, offY=ir.top-wr.top;
+      cvs.width=Math.round(ir.width); cvs.height=Math.round(ir.height);
+      cvs.style.width=ir.width+'px'; cvs.style.height=ir.height+'px';
+      cvs.style.left=offX+'px'; cvs.style.top=offY+'px';
+      redraw();
+    }
 
     function redraw(){
       var ctx=cvs.getContext('2d');
@@ -4039,32 +4052,31 @@ document.addEventListener("DOMContentLoaded", function() {
         ctx.strokeRect(rc.x,rc.y,rc.w,rc.h);
         ctx.fillStyle='rgba(198,40,40,0.10)'; ctx.fillRect(rc.x,rc.y,rc.w,rc.h);
         ctx.setLineDash([]);
-        // Etiqueta
-        var lblBg='rgba(198,40,40,0.85)';
+        var lbl='\u26a0 '+labelBase+(rects.length>1?' #'+(ri+1):'');
+        ctx.font='bold 10px Arial';
+        var lw=ctx.measureText(lbl).width+10;
         var lx=rc.x, ly=rc.y-20<0?rc.y+2:rc.y-20;
-        ctx.fillStyle=lblBg; ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(lx,ly,88,17,3) : ctx.rect(lx,ly,88,17);
+        ctx.fillStyle='rgba(198,40,40,0.88)';
+        ctx.beginPath();
+        if(ctx.roundRect){ ctx.roundRect(lx,ly,lw,18,3); } else { ctx.rect(lx,ly,lw,18); }
         ctx.fill();
-        ctx.fillStyle='#fff'; ctx.font='bold 9px Arial';
-        ctx.fillText('⚠ Observación '+(ri+1), lx+4, ly+12);
+        ctx.fillStyle='#fff'; ctx.fillText(lbl,lx+5,ly+13);
         ctx.restore();
       });
       if(drawing){
-        var ctx2=cvs.getContext('2d');
-        ctx2.save();
-        ctx2.strokeStyle='rgba(255,50,50,0.9)'; ctx2.lineWidth=2; ctx2.setLineDash([7,4]);
-        ctx2.strokeRect(startX,startY,curX-startX,curY-startY);
-        ctx2.fillStyle='rgba(198,40,40,0.07)'; ctx2.fillRect(startX,startY,curX-startX,curY-startY);
-        ctx2.restore();
+        ctx.save();
+        ctx.strokeStyle='rgba(255,50,50,0.9)'; ctx.lineWidth=2; ctx.setLineDash([7,4]);
+        ctx.strokeRect(startX,startY,curX-startX,curY-startY);
+        ctx.fillStyle='rgba(198,40,40,0.07)'; ctx.fillRect(startX,startY,curX-startX,curY-startY);
+        ctx.restore();
       }
     }
 
     function getXY(e){
-      var r=cvs.getBoundingClientRect();
-      if(e.touches) return {x:e.touches[0].clientX-r.left, y:e.touches[0].clientY-r.top};
-      return {x:e.clientX-r.left, y:e.clientY-r.top};
+      var r=cvs.getBoundingClientRect(), src=(e.touches?e.touches[0]:e);
+      return {x:src.clientX-r.left, y:src.clientY-r.top};
     }
-    function onDown(e){ e.preventDefault(); var p=getXY(e); startX=p.x; startY=p.y; drawing=true; }
+    function onDown(e){ e.preventDefault(); var p=getXY(e); startX=p.x; startY=p.y; curX=p.x; curY=p.y; drawing=true; }
     function onMove(e){ if(!drawing)return; e.preventDefault(); var p=getXY(e); curX=p.x; curY=p.y; redraw(); }
     function onUp(e){
       if(!drawing)return; e.preventDefault();
@@ -4076,46 +4088,59 @@ document.addEventListener("DOMContentLoaded", function() {
     cvs.addEventListener('mousedown',onDown); cvs.addEventListener('mousemove',onMove); cvs.addEventListener('mouseup',onUp);
     cvs.addEventListener('touchstart',onDown,{passive:false}); cvs.addEventListener('touchmove',onMove,{passive:false}); cvs.addEventListener('touchend',onUp,{passive:false});
 
-    btnClear.onclick  = function(){ rects=[]; redraw(); };
-    btnCancel.onclick = function(){ document.body.removeChild(overlay); };
+    btnUndo.onclick  = function(){ rects.pop(); redraw(); };
+    btnClear.onclick = function(){ rects=[]; redraw(); };
+    btnCancel.onclick= function(){ window.removeEventListener('resize',onResize); document.body.removeChild(overlay); };
+
+    function onResize(){ setTimeout(syncCvs,50); }
+    window.addEventListener('resize', onResize);
 
     btnSave.onclick = function(){
-      if(rects.length===0){ document.body.removeChild(overlay); onSave && onSave(src); return; }
-      var baseImg=new Image();
+      window.removeEventListener('resize',onResize);
+      if(rects.length===0){ document.body.removeChild(overlay); onSave&&onSave(src); return; }
+      var baseImg=new Image(); baseImg.crossOrigin='anonymous';
       baseImg.onload=function(){
-        var fc_cvs=document.createElement('canvas');
-        fc_cvs.width=baseImg.width; fc_cvs.height=baseImg.height;
-        var fc=fc_cvs.getContext('2d');
-        fc.drawImage(baseImg,0,0);
+        var fc=document.createElement('canvas');
+        fc.width=baseImg.width; fc.height=baseImg.height;
+        var fctx=fc.getContext('2d');
+        fctx.drawImage(baseImg,0,0);
         var sx=baseImg.width/cvs.width, sy=baseImg.height/cvs.height;
         rects.forEach(function(rc,ri){
           var rx=rc.x*sx, ry=rc.y*sy, rw=rc.w*sx, rh=rc.h*sy;
-          fc.save();
-          fc.strokeStyle='rgba(220,30,30,0.95)';
-          var lw=Math.max(2.5,baseImg.width/280);
-          fc.lineWidth=lw; fc.setLineDash([Math.max(8,baseImg.width/70),Math.max(4,baseImg.width/140)]);
-          fc.strokeRect(rx,ry,rw,rh);
-          fc.fillStyle='rgba(198,40,40,0.10)'; fc.fillRect(rx,ry,rw,rh);
-          fc.setLineDash([]);
-          var fsize=Math.max(13,baseImg.width/65);
-          var lblW=fsize*8, lblH=fsize*1.5;
+          fctx.save();
+          fctx.strokeStyle='rgba(220,30,30,0.95)';
+          fctx.lineWidth=Math.max(2.5,baseImg.width/280);
+          fctx.setLineDash([Math.max(8,baseImg.width/70),Math.max(4,baseImg.width/140)]);
+          fctx.strokeRect(rx,ry,rw,rh);
+          fctx.fillStyle='rgba(198,40,40,0.10)'; fctx.fillRect(rx,ry,rw,rh);
+          fctx.setLineDash([]);
+          var fsize=Math.max(14,baseImg.width/60);
+          var lbl='\u26a0 '+labelBase+(rects.length>1?' #'+(ri+1):'');
+          fctx.font='bold '+fsize+'px Arial';
+          var lblW=fctx.measureText(lbl).width+fsize;
+          var lblH=fsize*1.55;
           var lx=rx, ly=ry-lblH<0?ry+2:ry-lblH;
-          fc.fillStyle='rgba(198,40,40,0.88)';
-          fc.beginPath(); fc.roundRect?fc.roundRect(lx,ly,lblW,lblH,3):fc.rect(lx,ly,lblW,lblH); fc.fill();
-          fc.fillStyle='#fff'; fc.font='bold '+fsize+'px Arial';
-          fc.fillText('⚠ Obs. '+(ri+1), lx+fsize*0.3, ly+fsize*1.1);
-          fc.restore();
+          fctx.fillStyle='rgba(198,40,40,0.88)';
+          fctx.beginPath();
+          if(fctx.roundRect){ fctx.roundRect(lx,ly,lblW,lblH,4); } else { fctx.rect(lx,ly,lblW,lblH); }
+          fctx.fill();
+          fctx.fillStyle='#fff'; fctx.fillText(lbl,lx+fsize*0.3,ly+fsize*1.1);
+          fctx.restore();
         });
-        var annotated=fc_cvs.toDataURL('image/jpeg',0.92);
-        fc_cvs.width=1; fc_cvs.height=1;
+        var annotated=fc.toDataURL('image/jpeg',0.92);
+        fc.width=1; fc.height=1;
         document.body.removeChild(overlay);
-        onSave && onSave(annotated);
+        onSave&&onSave(annotated);
       };
       baseImg.src=src;
     };
 
-    if(img.complete && img.naturalWidth>0){ resizeCvs(); } else { img.onload=function(){ resizeCvs(); }; }
-    window.addEventListener('resize', resizeCvs);
+    // Init con delay para móvil
+    if(img.complete && img.naturalWidth>0 && img.offsetWidth>0){
+      requestAnimationFrame(function(){ setTimeout(syncCvs,60); });
+    } else {
+      img.onload=function(){ requestAnimationFrame(function(){ setTimeout(syncCvs,60); }); };
+    }
   };
 
   // ===== ANOTACIÓN FOTO EN CARRUSEL OBSERVACIONES =====
@@ -4123,10 +4148,24 @@ document.addEventListener("DOMContentLoaded", function() {
     var r=registros[rIdx];
     var fotos=r.fotos||(r.foto?[r.foto]:[]);
     if(!fotos[fIdx]) return;
+    // Guardar foto original para poder eliminar la señalización después
+    if(!r._fotosOriginales) r._fotosOriginales={};
+    var label='Obs. '+(rIdx+1);
     _anotarFotoGeneral(fotos[fIdx], function(annotated){
+      if(!r._fotosOriginales[fIdx]) r._fotosOriginales[fIdx]=fotos[fIdx]; // guardar original 1a vez
       r.fotos[fIdx]=annotated;
       renderCarrusel();
-    });
+    }, label);
+  };
+
+  // Eliminar señalización — restaurar foto original
+  window._eliminarSeñal = function(rIdx, fIdx){
+    var r=registros[rIdx];
+    if(r._fotosOriginales && r._fotosOriginales[fIdx]){
+      r.fotos[fIdx]=r._fotosOriginales[fIdx];
+      delete r._fotosOriginales[fIdx];
+    }
+    renderCarrusel();
   };
   window.toggleEditar=function(idx){ var a=document.getElementById('editArea_'+idx); if(a) a.classList.toggle('activo'); };
   window.guardarEdicion=function(idx){
