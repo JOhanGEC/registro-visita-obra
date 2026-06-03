@@ -3,19 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Visita Técnica de Obra v4.2</title>
+<title>Visita Técnica de Obra v5.0</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Open+Sans:wght@400;600&family=Bebas+Neue&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{ --rojo:#c62828; --rojo-oscuro:#a31515; --rojo-sutil:rgba(198,40,40,0.07); --gris:#757575; --fondo:#f5f5f5; }
+:root{ --rojo:#c62828; --rojo-oscuro:#a31515; --rojo-sutil:rgba(198,40,40,0.07); --gris:#757575; --fondo:#f0f0f0; }
 * { box-sizing:border-box; }
-body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin:0; padding:20px; min-height:100vh; }
+body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin:0; padding:20px; min-height:100vh; transition:background 0.5s ease; }
+body.modo-login { background:#faf7f4; padding:0; }
+body.modo-app   { background:#f0f0f0; }
 
 /* === FONDO GEOMÉTRICO SIEMPRE VISIBLE === */
-.geo-bg { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.geo-bg { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; transition:opacity 0.5s; }
 .geo-bg canvas { position:absolute; inset:0; width:100%; height:100%; }
+body.modo-login .geo-bg { opacity:0; }
+body.modo-app   .geo-bg { opacity:1; }
 
 /* ====================================================
-   LOGIN — MOBILE FIRST · FUTURISTA · NIVEL AAA
+   LOGIN — FONDO CLARO · CONSTELACIONES ROJAS · v5
    ==================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
 
@@ -29,40 +33,33 @@ body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin
   overflow:hidden;
 }
 
-/* ── FONDO: gradiente arquitectónico cálido ── */
+/* ── FONDO: crema cálido ── */
 #loginBg {
   position:absolute; inset:0; z-index:0;
-  background: linear-gradient(160deg, #fdf6ed 0%, #f5ede0 40%, #ede0d4 100%);
+  background: linear-gradient(160deg, #fdfaf6 0%, #f9f4ee 45%, #f5ede3 100%);
 }
 #loginBg::before {
-  content:'';
-  position:absolute; inset:0;
+  content:''; position:absolute; inset:0;
   background-image:
     linear-gradient(rgba(198,40,40,0.055) 1px, transparent 1px),
     linear-gradient(90deg, rgba(198,40,40,0.055) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse 100% 100% at 50% 50%, black 30%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse 100% 100% at 50% 50%, black 30%, transparent 80%);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, black 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, black 20%, transparent 75%);
   z-index:0;
 }
 #loginBg::after {
-  content:'';
-  position:absolute; inset:0; z-index:1;
+  content:''; position:absolute; inset:0; z-index:1;
   background:
-    radial-gradient(ellipse 80% 50% at 20% 0%,  rgba(255,200,80,0.22) 0%, transparent 55%),
-    radial-gradient(ellipse 60% 60% at 90% 100%, rgba(198,40,40,0.09) 0%, transparent 50%);
+    radial-gradient(ellipse 65% 45% at 15% 5%, rgba(198,40,40,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 55% at 88% 92%, rgba(198,40,40,0.05) 0%, transparent 55%);
 }
 
-/* ── CANVAS PARTÍCULAS ── */
-#loginCanvas { position:absolute; inset:0; z-index:2; pointer-events:none; }
+/* ── CANVAS PARTÍCULAS (no usado) ── */
+#loginCanvas { display:none; }
 
-/* ── ESCENA SVG: ocupa la mitad superior ── */
-#loginScene {
-  position:absolute; inset:0;
-  z-index:3; pointer-events:none;
-  display:flex; align-items:flex-end;
-}
-#loginScene svg { width:100%; height:100%; }
+/* ── ESCENA SVG oculta ── */
+#loginScene { display:none !important; }
 
 /* ── TÍTULO FLOTANTE ── */
 #loginFloatingTitle {
@@ -79,16 +76,15 @@ body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin
   font-family:'Orbitron', sans-serif;
   font-size: clamp(1.6rem, 7vw, 2.8rem);
   font-weight:900; letter-spacing:1px; line-height:1.05;
-  color:#1a0a06;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.9);
+  color:#1a0806;
+  text-shadow: 0 2px 8px rgba(198,40,40,0.15);
 }
 .lft-main span { color:#c62828; }
 .lft-sub {
   font-family:'Space Grotesk', sans-serif; font-weight:600;
   font-size: clamp(0.55rem, 2.5vw, 0.72rem);
-  letter-spacing:2px; color:rgba(20,5,0,0.72);
+  letter-spacing:2px; color:rgba(100,30,20,0.55);
   text-transform:uppercase; margin-top:0;
-  text-shadow: 0 1px 2px rgba(255,255,255,0.7);
 }
 .lft-bar {
   width:36px; height:3px; margin:10px 0 0;
@@ -98,22 +94,21 @@ body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin
 }
 @keyframes barIn { from{width:0;opacity:0;} to{width:36px;opacity:1;} }
 
-/* ── PANEL INFERIOR: card flotante ── */
+/* ── PANEL INFERIOR: card blanca flotante ── */
 #loginPanel {
   position:relative; z-index:10;
   width:100%;
-  background: rgba(255,255,255,0.93);
-  backdrop-filter: blur(32px) saturate(1.4);
-  -webkit-backdrop-filter: blur(32px) saturate(1.4);
+  background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
   border-radius: 28px 28px 0 0;
-  border-top: 1.5px solid rgba(255,255,255,0.9);
+  border-top: 1.5px solid rgba(255,255,255,0.95);
   padding: clamp(22px,4vh,32px) clamp(20px,5vw,28px) clamp(28px,5vh,40px);
   box-shadow:
-    0 -2px 0 rgba(198,40,40,0.18),
-    0 -20px 60px rgba(100,40,20,0.10),
-    0 -1px 0 rgba(255,255,255,0.8) inset;
+    0 -2px 0 rgba(198,40,40,0.15),
+    0 -24px 60px rgba(150,50,30,0.10),
+    0 -1px 0 rgba(255,255,255,0.9) inset;
   animation: panelUp 1s cubic-bezier(0.16,1,0.3,1) 0.15s both;
-  /* Línea roja animada en el top */
 }
 #loginPanel::before {
   content:'';
@@ -151,7 +146,6 @@ body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin
   background:linear-gradient(135deg,rgba(255,255,255,0.22),transparent 55%);
   border-radius:10px;
 }
-/* Brillo que recorre el icono */
 .logo-icon::before {
   content:''; position:absolute;
   top:-50%; left:-60%; width:40%; height:200%;
@@ -160,14 +154,12 @@ body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin
   animation:iconShine 3.5s ease-in-out 1.5s infinite;
 }
 @keyframes iconShine {
-  0%,100%{left:-60%;opacity:0;}
-  20%{opacity:1;}
-  40%{left:140%;opacity:0;}
+  0%,100%{left:-60%;opacity:0;} 20%{opacity:1;} 40%{left:140%;opacity:0;}
 }
 .logo-text-main {
   font-family:'Orbitron',sans-serif;
   font-size:0.6rem; font-weight:700; letter-spacing:2.5px;
-  color:#1a1a1a; text-transform:uppercase; line-height:1;
+  color:#1a0806; text-transform:uppercase; line-height:1;
   margin-bottom:2px;
 }
 .logo-text-sub {
@@ -188,7 +180,7 @@ body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin
 .login-subheadline {
   font-family:'Space Grotesk',sans-serif;
   font-size:0.65rem; font-weight:400; letter-spacing:2px;
-  color:rgba(0,0,0,0.35); text-transform:uppercase;
+  color:rgba(0,0,0,0.38); text-transform:uppercase;
   margin:0 0 clamp(16px,3vh,24px);
   animation: itemIn 0.7s cubic-bezier(0.16,1,0.3,1) 0.68s both;
 }
@@ -201,16 +193,10 @@ body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin
   animation: ruleIn 0.8s cubic-bezier(0.16,1,0.3,1) 0.72s both;
   transform-origin:left;
 }
-@keyframes ruleIn {
-  from{transform:scaleX(0);opacity:0;}
-  to{transform:scaleX(1);opacity:1;}
-}
+@keyframes ruleIn { from{transform:scaleX(0);opacity:0;} to{transform:scaleX(1);opacity:1;} }
 
 /* ── CAMPOS ── */
-.login-field {
-  margin-bottom:10px;
-  animation: itemIn 0.65s cubic-bezier(0.16,1,0.3,1) 0.76s both;
-}
+.login-field { margin-bottom:10px; animation: itemIn 0.65s cubic-bezier(0.16,1,0.3,1) 0.76s both; }
 .login-field + .login-field { animation-delay:0.82s; }
 .login-field-label {
   font-family:'Space Grotesk',sans-serif;
@@ -225,20 +211,19 @@ body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin
   display:flex; align-items:center;
 }
 .login-input {
-  width:100%;
-  padding:12px 14px 12px 40px;
+  width:100%; padding:13px 14px 13px 40px;
   background:#fff;
-  border:1.5px solid rgba(0,0,0,0.09);
+  border:1.5px solid rgba(0,0,0,0.10);
   border-radius:12px;
   color:#111; font-family:'Space Grotesk',sans-serif;
-  font-size:0.9rem; font-weight:400;
+  font-size:0.92rem; font-weight:400; letter-spacing:0.3px;
   outline:none; transition:border-color 0.25s, box-shadow 0.25s, background 0.25s;
-  margin:0 !important;
-  -webkit-appearance:none;
+  margin:0 !important; -webkit-appearance:none;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
 }
-.login-input::placeholder { color:rgba(0,0,0,0.22); }
+.login-input::placeholder { color:rgba(0,0,0,0.25); }
 .login-input:focus {
-  border-color:rgba(198,40,40,0.5);
+  border-color:rgba(198,40,40,0.55);
   background:#fffafa;
   box-shadow:0 0 0 3px rgba(198,40,40,0.09);
 }
@@ -253,34 +238,27 @@ body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin
   text-transform:uppercase; color:#fff;
   background:linear-gradient(110deg, #c62828 0%, #a31515 60%, #c62828 100%);
   background-size:200% 100%;
-  box-shadow:0 4px 24px rgba(198,40,40,0.38), 0 1px 0 rgba(255,255,255,0.12) inset;
+  box-shadow:0 4px 24px rgba(198,40,40,0.35), 0 1px 0 rgba(255,255,255,0.12) inset;
   transition:transform 0.2s, box-shadow 0.2s, background-position 0.6s;
   position:relative; overflow:hidden;
   animation: itemIn 0.65s cubic-bezier(0.16,1,0.3,1) 0.88s both;
   -webkit-tap-highlight-color:transparent;
 }
-/* Shimmer sweep on hover/tap */
 #btnIngresar::before {
-  content:'';
-  position:absolute; top:0; left:-100%; width:70%; height:100%;
+  content:''; position:absolute; top:0; left:-100%; width:70%; height:100%;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,0.22),transparent);
-  transform:skewX(-18deg);
-  transition:left 0.5s ease;
+  transform:skewX(-18deg); transition:left 0.5s ease;
 }
 #btnIngresar:hover::before,
 #btnIngresar:active::before { left:160%; }
-#btnIngresar:hover {
-  transform:translateY(-2px);
-  box-shadow:0 8px 32px rgba(198,40,40,0.5);
-  background-position:100% 0;
-}
+#btnIngresar:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(198,40,40,0.45); background-position:100% 0; }
 #btnIngresar:active { transform:scale(0.98); }
 
 /* ── BADGE VERSIÓN ── */
 #loginVersionBadge {
   position:absolute; top:16px; right:16px; z-index:20;
-  background:rgba(198,40,40,0.1);
-  color:rgba(198,40,40,0.8); font-family:'Orbitron',sans-serif;
+  background:rgba(198,40,40,0.09);
+  color:rgba(198,40,40,0.85); font-family:'Orbitron',sans-serif;
   font-weight:700; font-size:8px; letter-spacing:1.5px;
   padding:4px 10px; border-radius:20px;
   border:1px solid rgba(198,40,40,0.22);
@@ -293,28 +271,17 @@ body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin
   margin-top:clamp(12px,2vh,18px);
   font-family:'Space Grotesk',sans-serif; font-weight:400;
   font-size:0.56rem; letter-spacing:0.6px;
-  color:rgba(0,0,0,0.25); line-height:1.9;
-  text-align:center;
+  color:rgba(0,0,0,0.28); line-height:1.9; text-align:center;
   animation: itemIn 0.65s cubic-bezier(0.16,1,0.3,1) 0.95s both;
 }
 
 /* ── KEYFRAMES COMPARTIDOS ── */
-@keyframes itemIn {
-  from { transform:translateY(18px); opacity:0; }
-  to   { transform:translateY(0);    opacity:1; }
-}
-@keyframes fadeIn {
-  from { opacity:0; }
-  to   { opacity:1; }
-}
-
-/* ── SHAKE ERROR ── */
+@keyframes itemIn { from{transform:translateY(18px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+@keyframes fadeIn  { from{opacity:0;} to{opacity:1;} }
 @keyframes loginShake {
   0%,100%{transform:translateX(0);}
-  20%{transform:translateX(-7px);}
-  40%{transform:translateX(7px);}
-  60%{transform:translateX(-4px);}
-  80%{transform:translateX(4px);}
+  20%{transform:translateX(-7px);} 40%{transform:translateX(7px);}
+  60%{transform:translateX(-4px);} 80%{transform:translateX(4px);}
 }
 .login-shake { animation:loginShake 0.38s ease !important; }
 
@@ -591,14 +558,23 @@ button:active { transform:translateY(0); }
   <div id="loginBg"></div>
   <canvas id="loginCanvas"></canvas>
 
-  <!-- Escena SVG ciudad en obra — DIURNA / VIBRANTE -->
-  <div id="loginScene">
+  <!-- Escena: constelaciones minimalistas -->
+  <canvas id="constellationCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;"></canvas>
+
+  <!-- Título flotante -->
+  <div id="loginFloatingTitle">
+    <div class="lft-sub" style="letter-spacing:1.8px;color:rgba(130,30,20,0.6);margin-bottom:8px;font-size:clamp(0.52rem,2.2vw,0.66rem);display:inline-block;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,0.5);backdrop-filter:blur(4px);">Secretaría Distrital de Seguridad, Convivencia y Justicia</div>
+    <div class="lft-main">REGISTRO</div>
+    <div class="lft-main"><span>VISITA</span> TÉCNICA</div>
+    <div class="lft-bar"></div>
+  </div>
+
+  <!-- DUMMY: preserve SVG defs id so nothing breaks — hidden -->
+  <div id="loginScene" style="display:none;">
     <svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#f7f2ec" stop-opacity="0"/>
-          <stop offset="85%" stop-color="#f7f2ec" stop-opacity="0.3"/>
-          <stop offset="100%" stop-color="#f7f2ec" stop-opacity="0.9"/>
         </linearGradient>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#dbeeff"/>
@@ -815,42 +791,34 @@ button:active { transform:translateY(0); }
     </svg>
   </div>
 
-  <!-- Título flotante sobre la escena -->
-  <div id="loginFloatingTitle">
-    <div class="lft-sub" style="letter-spacing:1.8px;color:rgba(20,5,0,0.85);margin-bottom:8px;font-size:clamp(0.52rem,2.2vw,0.66rem);background:rgba(255,255,255,0.65);display:inline-block;padding:3px 8px;border-radius:4px;backdrop-filter:blur(4px);">Secretaría Distrital de Seguridad, Convivencia y Justicia</div>
-    <div class="lft-main">REGISTRO</div>
-    <div class="lft-main"><span>VISITA</span> TÉCNICA</div>
-    <div class="lft-bar"></div>
-  </div>
-
   <!-- Badge versión -->
-  <div id="loginVersionBadge">v4.2</div>
+  <div id="loginVersionBadge">v5.0</div>
 
   <!-- Panel lateral de login -->
   <div id="loginPanel">
 
-    <!-- Logo institucional -->
-    <div id="loginLogo">
-      <div class="logo-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <rect x="3" y="7" width="18" height="14" rx="2" stroke="white" stroke-width="1.5" fill="none"/>
-          <line x1="7" y1="7" x2="7" y2="3" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="17" y1="7" x2="17" y2="3" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="3" y1="12" x2="21" y2="12" stroke="white" stroke-width="1.5"/>
-          <circle cx="8.5" cy="16.5" r="1.5" fill="white"/>
-          <circle cx="12" cy="16.5" r="1.5" fill="white"/>
-          <circle cx="15.5" cy="16.5" r="1.5" fill="white"/>
+    <!-- Logo institucional + Headline — centrado -->
+    <div style="text-align:center;margin-bottom:clamp(14px,2.8vh,22px);animation:itemIn 0.7s cubic-bezier(0.16,1,0.3,1) 0.45s both;">
+      <!-- Ícono centrado pequeño -->
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#c62828,#7b0000);box-shadow:0 4px 14px rgba(198,40,40,0.32);margin-bottom:10px;position:relative;overflow:hidden;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="7" width="18" height="14" rx="2" stroke="white" stroke-width="1.6" fill="none"/>
+          <line x1="7" y1="7" x2="7" y2="3" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="17" y1="7" x2="17" y2="3" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="3" y1="12" x2="21" y2="12" stroke="white" stroke-width="1.6"/>
+          <circle cx="8.5" cy="16.5" r="1.4" fill="white"/>
+          <circle cx="12" cy="16.5" r="1.4" fill="white"/>
+          <circle cx="15.5" cy="16.5" r="1.4" fill="white"/>
         </svg>
       </div>
-      <div class="logo-text">
-        <div class="logo-text-main">Dirección de Bienes</div>
-        <div class="logo-text-sub">Sistema de Visita Técnica · v4.2 · 2026</div>
-      </div>
+      <!-- Dirección de Bienes -->
+      <div style="font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(0.62rem,2.8vw,0.82rem);letter-spacing:3px;color:#1a0806;text-transform:uppercase;line-height:1.1;margin-bottom:2px;">Dirección de Bienes</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:0.52rem;font-weight:400;letter-spacing:1.5px;color:rgba(0,0,0,0.35);text-transform:uppercase;">Sistema de Visita Técnica · v5.0 · 2026</div>
     </div>
 
     <!-- Headline -->
-    <div class="login-headline">Acceso al<br><em>Sistema</em></div>
-    <div class="login-subheadline">Ingrese sus credenciales para continuar</div>
+    <div class="login-headline" style="text-align:center;">Acceso al<br><em>Sistema</em></div>
+    <div class="login-subheadline" style="text-align:center;">Ingrese sus credenciales para continuar</div>
 
     <hr class="login-rule">
 
@@ -888,7 +856,7 @@ button:active { transform:translateY(0); }
 
     <div class="login-footer">
       Desarrollado por Ing. Johan Manuel Cardenas Leal, MSc<br>
-      <span style="color:rgba(255,255,255,0.12);">© 2026 — Todos los derechos reservados</span>
+      <span style="color:rgba(0,0,0,0.18);">© 2026 — Todos los derechos reservados</span>
     </div>
   </div>
 </div>
@@ -957,14 +925,31 @@ button:active { transform:translateY(0); }
     <option value="URI TUNJUELITO">URI TUNJUELITO</option>
   </select>
   <!-- Contrato y año — igual que en observaciones -->
-  <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px;">
+  <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px;">
     <div style="flex:2;min-width:140px;">
-      <label style="display:block;margin-bottom:2px;font-size:13px;font-weight:600;">No. de Contrato:</label>
+      <label style="display:block;margin-bottom:2px;font-size:13px;font-weight:600;">No. Contrato <span style="color:#c62828;font-size:11px;">(Constructora)</span>:</label>
       <input type="text" id="bitacoraNoContrato" placeholder="Ej: 1905" style="margin:0;width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font-size:13px;">
     </div>
     <div style="flex:1;min-width:90px;">
       <label style="display:block;margin-bottom:2px;font-size:13px;font-weight:600;">Año:</label>
       <select id="bitacoraAnioContrato" style="margin:0;width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font-size:13px;">
+        <option value="2021">2021</option>
+        <option value="2022">2022</option>
+        <option value="2023">2023</option>
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+        <option value="2026" selected>2026</option>
+      </select>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px;">
+    <div style="flex:2;min-width:140px;">
+      <label style="display:block;margin-bottom:2px;font-size:13px;font-weight:600;">No. Contrato <span style="color:#1565c0;font-size:11px;">(Interventoría)</span>:</label>
+      <input type="text" id="bitacoraNoContratoInterv" placeholder="Ej: 1846" style="margin:0;width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font-size:13px;">
+    </div>
+    <div style="flex:1;min-width:90px;">
+      <label style="display:block;margin-bottom:2px;font-size:13px;font-weight:600;">Año:</label>
+      <select id="bitacoraAnioContratoInterv" style="margin:0;width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font-size:13px;">
         <option value="2021">2021</option>
         <option value="2022">2022</option>
         <option value="2023">2023</option>
@@ -1048,12 +1033,29 @@ button:active { transform:translateY(0); }
   </select>
   <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-top:4px;">
     <div style="flex:2;min-width:140px;">
-      <label style="display:block;margin-bottom:2px;font-size:13px;">No. de Contrato:</label>
+      <label style="display:block;margin-bottom:2px;font-size:13px;">No. de Contrato <span style="color:#c62828;font-size:11px;">(Constructora)</span>:</label>
       <input type="text" id="noContratoInput" placeholder="Ej: 1905" style="margin:0;width:100%;padding:9px 12px;">
     </div>
     <div style="flex:1;min-width:90px;">
       <label style="display:block;margin-bottom:2px;font-size:13px;">Año:</label>
       <select id="anioContratoInput" style="margin:0;width:100%;padding:9px 12px;">
+        <option value="2023">2023</option>
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+        <option value="2026" selected>2026</option>
+      </select>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-top:6px;">
+    <div style="flex:2;min-width:140px;">
+      <label style="display:block;margin-bottom:2px;font-size:13px;">No. de Contrato <span style="color:#1565c0;font-size:11px;">(Interventoría)</span>:</label>
+      <input type="text" id="noContratoIntervInput" placeholder="Ej: 1846" style="margin:0;width:100%;padding:9px 12px;">
+    </div>
+    <div style="flex:1;min-width:90px;">
+      <label style="display:block;margin-bottom:2px;font-size:13px;">Año:</label>
+      <select id="anioContratoIntervInput" style="margin:0;width:100%;padding:9px 12px;">
+        <option value="2021">2021</option>
+        <option value="2022">2022</option>
         <option value="2023">2023</option>
         <option value="2024">2024</option>
         <option value="2025">2025</option>
@@ -1443,14 +1445,14 @@ button:active { transform:translateY(0); }
 
 // ============================================================
 document.addEventListener("DOMContentLoaded", function() {
-
-  // v2.1: acceso libre — cualquier usuario puede ingresar
+  // Pantalla inicial es login → fondo oscuro
+  document.body.classList.add('modo-login');
   var usuarioActivo="", nombreProyecto="", registros=[], fotosActuales=[];
   var obsIndex=0, fotoIndex=0;
   var fotosAvanceObra = []; // Fotos del anexo Avance de Obra (máx 12) — cada elemento: {src, nombre}
   var comentarioFinal = ''; // Comentario/conclusión final del informe
   var requerimientos = []; // Lista de requerimientos numerados
-  var noContrato='', anioContrato=String(new Date().getFullYear()), colaborador='', colaborador3='';
+  var noContrato='', anioContrato=String(new Date().getFullYear()), noContratoInterv='', anioContratoInterv=String(new Date().getFullYear()), colaborador='', colaborador3='';
   var avanceFisicoAnterior = 0;
   var avanceFisicoActual = 0;
   var coordsProyecto = ''; // Coordenadas GPS del proyecto (lat,lng)
@@ -1584,47 +1586,112 @@ document.addEventListener("DOMContentLoaded", function() {
     ['pantallaLogin','pantallaSeleccion','pantallaProyecto','pantallaRegistro','pantallaObservaciones','pantallaBitacora']
       .forEach(function(p){ document.getElementById(p).style.display='none'; });
     document.getElementById(id).style.display='block';
+    // Transición suave: login oscuro → app claro
+    if(id==='pantallaLogin'){
+      document.body.classList.add('modo-login');
+      document.body.classList.remove('modo-app');
+    } else {
+      document.body.classList.add('modo-app');
+      document.body.classList.remove('modo-login');
+    }
   }
 
-  // LOGIN
-  // ===== CANVAS DE PARTÍCULAS LOGIN — VERSIÓN CINEMÁTICA =====
+  // LOGIN — CONSTELACIONES ROJAS sobre fondo claro v5
   (function(){
-    var canvas = document.getElementById('loginCanvas');
+    var canvas = document.getElementById('constellationCanvas');
     if(!canvas) return;
     var ctx = canvas.getContext('2d');
-    var particles = [];
+    var W, H, stars=[];
+    var STAR_COUNT = 80;
+    var EDGE_DIST = 115;
+
     function resize(){
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
     }
     resize();
     window.addEventListener('resize', resize);
-    // Partículas sutiles cálidas para fondo claro
-    for(var i=0;i<50;i++){
-      particles.push({
-        x: Math.random()*window.innerWidth,
-        y: Math.random()*window.innerHeight,
-        r: Math.random()*2+0.5,
-        dx: (Math.random()-0.5)*0.25,
-        dy: -Math.random()*0.35-0.08,
-        opacity: Math.random()*0.18+0.04,
-        color: Math.random()>0.6 ? '198,40,40' : '255,160,0'
-      });
-    }
-    var scanY = 40;
-    function draw(){
-      ctx.clearRect(0,0,canvas.width,canvas.height);
 
-      particles.forEach(function(p){
+    // Paleta roja + ocre para fondo claro
+    var paleta = [
+      {r:198, g:40,  b:40},   // rojo principal
+      {r:163, g:21,  b:21},   // rojo oscuro
+      {r:220, g:80,  b:60},   // salmón-rojo
+      {r:180, g:60,  b:30},   // terracota
+      {r:210, g:100, b:60},   // ocre rojo
+    ];
+
+    function mkStar(){
+      var c = paleta[Math.floor(Math.random()*paleta.length)];
+      return {
+        x: Math.random()*W, y: Math.random()*H,
+        r: Math.random()*1.6 + 0.5,
+        vx:(Math.random()-0.5)*0.15,
+        vy:(Math.random()-0.5)*0.15,
+        a: Math.random()*0.45 + 0.15,   // opacidad base: visible pero sutil
+        tw: Math.random()*Math.PI*2,
+        td: (Math.random()-0.5)*0.025,
+        cr: c.r, cg: c.g, cb: c.b
+      };
+    }
+    for(var i=0;i<STAR_COUNT;i++) stars.push(mkStar());
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+
+      // Líneas de conexión — rojas muy sutiles
+      for(var i=0;i<stars.length;i++){
+        for(var j=i+1;j<stars.length;j++){
+          var dx=stars[i].x-stars[j].x, dy=stars[i].y-stars[j].y;
+          var d=Math.sqrt(dx*dx+dy*dy);
+          if(d<EDGE_DIST){
+            var alpha=(1-d/EDGE_DIST)*0.14;
+            ctx.beginPath();
+            ctx.moveTo(stars[i].x,stars[i].y);
+            ctx.lineTo(stars[j].x,stars[j].y);
+            ctx.strokeStyle='rgba(198,40,40,'+alpha+')';
+            ctx.lineWidth=0.8;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Estrellas
+      stars.forEach(function(s){
+        s.tw += s.td;
+        var tw = (Math.sin(s.tw)*0.28+0.72);
+        var alpha = s.a * tw;
+        var rgb = s.cr+','+s.cg+','+s.cb;
+
+        // Halo suave
+        var g = ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*5);
+        g.addColorStop(0,'rgba('+rgb+','+(alpha*0.25)+')');
+        g.addColorStop(1,'rgba('+rgb+',0)');
         ctx.beginPath();
-        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-        ctx.fillStyle='rgba('+p.color+','+p.opacity+')';
+        ctx.arc(s.x,s.y,s.r*5,0,Math.PI*2);
+        ctx.fillStyle=g; ctx.fill();
+
+        // Núcleo
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r*tw,0,Math.PI*2);
+        ctx.fillStyle='rgba('+rgb+','+alpha+')';
         ctx.fill();
-        p.x+=p.dx; p.y+=p.dy;
-        if(p.y<-5){p.y=canvas.height+5;p.x=Math.random()*canvas.width;}
-        if(p.x<-5)p.x=canvas.width+5;
-        if(p.x>canvas.width+5)p.x=-5;
+
+        s.x+=s.vx; s.y+=s.vy;
+        if(s.x<-20) s.x=W+20; if(s.x>W+20) s.x=-20;
+        if(s.y<-20) s.y=H+20; if(s.y>H+20) s.y=-20;
       });
+
+      // Estrella de acento más grande
+      var ax=W*0.78, ay=H*0.22;
+      var ag = ctx.createRadialGradient(ax,ay,0,ax,ay,10);
+      ag.addColorStop(0,'rgba(198,40,40,0.55)');
+      ag.addColorStop(1,'rgba(198,40,40,0)');
+      ctx.beginPath(); ctx.arc(ax,ay,10,0,Math.PI*2);
+      ctx.fillStyle=ag; ctx.fill();
+      ctx.beginPath(); ctx.arc(ax,ay,2.5,0,Math.PI*2);
+      ctx.fillStyle='rgba(198,40,40,0.75)'; ctx.fill();
+
       requestAnimationFrame(draw);
     }
     draw();
@@ -1915,7 +1982,7 @@ document.addEventListener("DOMContentLoaded", function() {
   // NUEVA SESIÓN
   document.getElementById("btnNuevaSesion").addEventListener("click", function() {
     registros=[]; fotosActuales=[]; nombreProyecto=""; requerimientos=[]; anexosDocs=[];
-    noContrato=''; anioContrato=String(new Date().getFullYear()); colaborador=''; colaborador3='';
+    noContrato=''; anioContrato=String(new Date().getFullYear()); noContratoInterv=''; anioContratoInterv=String(new Date().getFullYear()); colaborador=''; colaborador3='';
     avanceFisicoAnterior=0; avanceFisicoActual=0;
     coordsProyecto='';
     var _cpReset=document.getElementById('coordsProyectoInput'); if(_cpReset) _cpReset.value='';
@@ -2187,7 +2254,11 @@ document.addEventListener("DOMContentLoaded", function() {
     var descGeneral = document.getElementById('bitacoraDescGeneral').value.trim();
     var bitNoContrato = (document.getElementById('bitacoraNoContrato').value||'').trim();
     var bitAnio = (document.getElementById('bitacoraAnioContrato').value||'').trim();
+    var bitNoContratoInterv = (document.getElementById('bitacoraNoContratoInterv').value||'').trim();
+    var _bitAnioIntervEl = document.getElementById('bitacoraAnioContratoInterv');
+    var bitAnioInterv = _bitAnioIntervEl ? _bitAnioIntervEl.value : bitAnio;
     var contratoStr = bitNoContrato ? 'No. '+bitNoContrato+' de '+bitAnio : '(sin número)';
+    var contratoIntervStr = bitNoContratoInterv ? 'No. '+bitNoContratoInterv+' de '+bitAnioInterv : '';
     var jsPDF = window.jspdf.jsPDF;
     var doc = new jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
     var pw=210, ph=297;
@@ -2223,12 +2294,15 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.setFontSize(10); doc.setTextColor(0,0,0);
     var bitFilas = [
       {k:'Proyecto:',     v:proyecto},
-      {k:'Contrato:',     v:contratoStr},
+      {k:'Contrato Constructora:', v:contratoStr},
+    ];
+    if(contratoIntervStr) bitFilas.push({k:'Contrato Interventoría:', v:contratoIntervStr});
+    bitFilas = bitFilas.concat([
       {k:'Usuario:',      v:usuarioActivo},
       {k:'Rol:',          v:'Contratista Apoyo a la Supervisión Técnica'},
       {k:'Fecha Visita:', v:fechaStr},
       {k:'Total Fotos:',  v:String(bitacoraFotos.length)}
-    ];
+    ]);
     var bry = 50;
     bitFilas.forEach(function(f){
       doc.setFont(undefined,'bold');   doc.text(f.k, 28, bry);
@@ -2259,7 +2333,7 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.setFont(undefined,'bold'); doc.setFontSize(14);
     doc.text(String(now.getFullYear()), pw/2, 264, {align:'center'});
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(150,150,150);
-    doc.text('Bitácora Fotográfica de Visita de Obra — v4.2', pw/2, 271, {align:'center'});
+    doc.text('Bitácora Fotográfica de Visita de Obra — v5.0', pw/2, 271, {align:'center'});
     pieBit(1);
 
     // ═══ PÁG 2 — INTRODUCCIÓN ═══
@@ -2454,6 +2528,9 @@ document.addEventListener("DOMContentLoaded", function() {
     nombreProyecto=p;
     noContrato=document.getElementById("noContratoInput").value.trim();
     anioContrato=document.getElementById("anioContratoInput").value;
+    noContratoInterv=document.getElementById("noContratoIntervInput").value.trim();
+    var _anioIntervEl=document.getElementById("anioContratoIntervInput");
+    anioContratoInterv=_anioIntervEl?_anioIntervEl.value:anioContrato;
     // Verificar usuarios bloqueados en campos Profesional
     var col2val = document.getElementById("colaboradorInput").value.trim();
     var col3valChk = document.getElementById("colaborador3Input").value.trim();
@@ -2483,7 +2560,12 @@ document.addEventListener("DOMContentLoaded", function() {
     var _cp = document.getElementById('coordsProyectoInput'); 
     coordsProyecto = _cp ? _cp.value.trim() : '';
     document.getElementById("nombreProyectoDisplay").innerText=p;
-    var cd=document.getElementById("contratoDisplay"); if(cd) cd.innerText=(noContrato?noContrato+"-":"")+anioContrato;
+    var cd=document.getElementById("contratoDisplay");
+    if(cd){
+      var _cDisp=(noContrato?noContrato+"-":"")+anioContrato;
+      if(noContratoInterv) _cDisp += " | Interv: "+noContratoInterv+"-"+anioContratoInterv;
+      cd.innerText=_cDisp;
+    }
     document.getElementById("usuarioDisplay").innerText=formatearUsuario(usuarioActivo);
     _actualizarDisplayFechas();
     ir('pantallaRegistro');
@@ -2664,12 +2746,23 @@ document.addEventListener("DOMContentLoaded", function() {
     document.getElementById("labelCantFotos").innerText=fotosActuales.length+" / 4 fotos";
     fotosActuales.forEach(function(src,i){
       var div=document.createElement('div'); div.className='foto-item';
-      div.innerHTML='<img src="'+src+'" alt="Foto '+(i+1)+'"><button class="btn-eliminar-foto" onclick="eliminarFotoActual('+i+')">X Eliminar</button>';
+      div.innerHTML='<img src="'+src+'" alt="Foto '+(i+1)+'">'
+        +'<button class="btn-eliminar-foto" onclick="eliminarFotoActual('+i+')">X Eliminar</button>'
+        +'<button onclick="window._anotarFotoActual('+i+')" style="position:absolute;bottom:6px;left:6px;width:auto;padding:4px 10px;font-size:10px;margin:0;border-radius:6px;border:1.5px dashed rgba(198,40,40,0.7);background:rgba(255,255,255,0.9);color:#c62828;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;">✏️ Señalar</button>';
       cont.appendChild(div);
     });
   }
 
-  window.eliminarFotoActual=function(i){ fotosActuales.splice(i,1); actualizarPreviewFotos(); };
+  window.eliminarFotoActual=function(i){ fotosActuales.splice(i,1); fotosActualesOriginales.splice(i,1); actualizarPreviewFotos(); };
+
+  // Anotación sobre fotos del FORMULARIO (fotosActuales)
+  window._anotarFotoActual = function(idx){
+    if(!fotosActuales[idx]) return;
+    _anotarFotoGeneral(fotosActuales[idx], function(annotated){
+      fotosActuales[idx] = annotated;
+      actualizarPreviewFotos();
+    });
+  };
 
   // AGREGAR OBSERVACIÓN
   document.getElementById("btnAgregar").addEventListener("click", function() {
@@ -3088,11 +3181,14 @@ document.addEventListener("DOMContentLoaded", function() {
         document.getElementById(id).addEventListener('change',function(e){
           var files=Array.from(e.target.files); e.target.value='';
           if(!files.length) return;
-          var pendientes=files.length;
-          var resultados=new Array(files.length);
-          var tsLote=files.map(function(){ return {idx:_fotoGlobalIdx++,ts:null}; });
+          var disp = 12 - fotosAvanceObra.length;
+          if(disp <= 0){ alert('Ya tienes 12 fotos de avance de obra (máximo)'); return; }
+          var filesToProcess = files.slice(0, disp);
+          var pendientes = filesToProcess.length;
+          var resultados = new Array(filesToProcess.length);
+          var tsLote = filesToProcess.map(function(){ return {idx:_fotoGlobalIdx++,ts:null}; });
           tsLote.forEach(function(slot){ slot.ts=_calcularTsParaFoto(slot.idx); });
-          files.forEach(function(file,idx){
+          filesToProcess.forEach(function(file,idx){
             var reader=new FileReader();
             reader.onload=function(ev){
               var img2=new Image();
@@ -3108,7 +3204,9 @@ document.addEventListener("DOMContentLoaded", function() {
                   _stampaConfig.fecha=savedF;
                   resultados[idx]={src:estampada,nombre:''};
                   if(--pendientes===0){
-                    window._mostrarSelectorDestino(resultados.filter(Boolean));
+                    resultados.filter(Boolean).forEach(function(r){ fotosAvanceObra.push(r); });
+                    try{ document.getElementById('contadorAnexos').innerText=fotosAvanceObra.length; }catch(e){}
+                    refreshModal();
                   }
                 });
               };
@@ -3840,12 +3938,14 @@ document.addEventListener("DOMContentLoaded", function() {
     var ci={'Critico':'impacto-critico','Crítico':'impacto-critico','Alto':'impacto-alto','Medio':'impacto-medio','Bajo':'impacto-bajo'}[r.impacto]||'';
     var fHTML='';
     if(fotos.length>0){
-      fHTML='<div class="carrusel-fotos"><img src="'+fotos[fotoIndex]+'" alt="Foto '+(fotoIndex+1)+'">'
+      fHTML='<div class="carrusel-fotos"><img src="'+fotos[fotoIndex]+'" id="obsCarruselImg" alt="Foto '+(fotoIndex+1)+'">'
         +'<div class="nav-fotos">'
         +'<button '+(fotoIndex===0?'disabled':'')+' onclick="cambiarFoto(-1)">&#9664;</button>'
         +'<span class="foto-indicator">Foto '+(fotoIndex+1)+' de '+fotos.length+'</span>'
         +'<button '+(fotoIndex===fotos.length-1?'disabled':'')+' onclick="cambiarFoto(1)">&#9654;</button>'
-        +'</div><div class="fotos-barra">'
+        +'</div>'
+        +'<button onclick="window._anotarFoto('+obsIndex+','+fotoIndex+')" style="width:100%;margin:4px 0 0;padding:7px;border-radius:7px;border:1.5px dashed rgba(198,40,40,0.5);background:#fff5f5;color:#c62828;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;">✏️ Señalar zona en esta foto (rectángulo)</button>'
+        +'<div class="fotos-barra">'
         +fotos.map(function(_,i){ return '<span class="'+(i===fotoIndex?'activo':'')+'"></span>'; }).join('')
         +'</div></div>';
     }
@@ -3883,6 +3983,151 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 
   window.cambiarFoto=function(dir){ var r=registros[obsIndex]; var fotos=r.fotos||(r.foto?[r.foto]:[]); fotoIndex=Math.max(0,Math.min(fotos.length-1,fotoIndex+dir)); renderCarrusel(); };
+
+  // ===== ANOTACIÓN GENÉRICA: dibuja rectángulos sobre cualquier foto =====
+  window._anotarFotoGeneral = function(src, onSave){
+    var overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;';
+
+    var instrEl = document.createElement('div');
+    instrEl.style.cssText = 'color:#fff;font-family:Montserrat,sans-serif;font-size:11px;margin-bottom:8px;text-align:center;opacity:0.7;letter-spacing:0.5px;';
+    instrEl.innerText = 'Arrastra para dibujar el rectángulo · Puedes agregar varios';
+    overlay.appendChild(instrEl);
+
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;max-width:100%;max-height:68vh;display:flex;align-items:center;justify-content:center;flex-shrink:0;';
+
+    var img = document.createElement('img');
+    img.src = src;
+    img.style.cssText = 'max-width:100%;max-height:68vh;object-fit:contain;display:block;border-radius:6px;user-select:none;pointer-events:none;';
+
+    var cvs = document.createElement('canvas');
+    cvs.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none;';
+
+    wrap.appendChild(img); wrap.appendChild(cvs);
+    overlay.appendChild(wrap);
+
+    var btnRow = document.createElement('div');
+    btnRow.style.cssText = 'display:flex;gap:8px;margin-top:10px;width:100%;max-width:480px;';
+
+    var btnSave   = document.createElement('button');
+    btnSave.innerText = '✅ Guardar anotación';
+    btnSave.style.cssText = 'flex:2;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#c62828,#a31515);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;';
+
+    var btnClear  = document.createElement('button');
+    btnClear.innerText = '🗑 Borrar';
+    btnClear.style.cssText = 'flex:1;padding:10px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.07);color:#fff;font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;cursor:pointer;';
+
+    var btnCancel = document.createElement('button');
+    btnCancel.innerText = 'Cancelar';
+    btnCancel.style.cssText = 'flex:1;padding:10px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.15);background:transparent;color:rgba(255,255,255,0.45);font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;cursor:pointer;';
+
+    btnRow.appendChild(btnSave); btnRow.appendChild(btnClear); btnRow.appendChild(btnCancel);
+    overlay.appendChild(btnRow);
+    document.body.appendChild(overlay);
+
+    var rects=[], drawing=false, startX, startY, curX=0, curY=0;
+
+    function resizeCvs(){ cvs.width=img.offsetWidth; cvs.height=img.offsetHeight; redraw(); }
+
+    function redraw(){
+      var ctx=cvs.getContext('2d');
+      ctx.clearRect(0,0,cvs.width,cvs.height);
+      rects.forEach(function(rc,ri){
+        ctx.save();
+        ctx.strokeStyle='#ff3333'; ctx.lineWidth=2.5; ctx.setLineDash([8,4]);
+        ctx.strokeRect(rc.x,rc.y,rc.w,rc.h);
+        ctx.fillStyle='rgba(198,40,40,0.10)'; ctx.fillRect(rc.x,rc.y,rc.w,rc.h);
+        ctx.setLineDash([]);
+        // Etiqueta
+        var lblBg='rgba(198,40,40,0.85)';
+        var lx=rc.x, ly=rc.y-20<0?rc.y+2:rc.y-20;
+        ctx.fillStyle=lblBg; ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(lx,ly,88,17,3) : ctx.rect(lx,ly,88,17);
+        ctx.fill();
+        ctx.fillStyle='#fff'; ctx.font='bold 9px Arial';
+        ctx.fillText('⚠ Observación '+(ri+1), lx+4, ly+12);
+        ctx.restore();
+      });
+      if(drawing){
+        var ctx2=cvs.getContext('2d');
+        ctx2.save();
+        ctx2.strokeStyle='rgba(255,50,50,0.9)'; ctx2.lineWidth=2; ctx2.setLineDash([7,4]);
+        ctx2.strokeRect(startX,startY,curX-startX,curY-startY);
+        ctx2.fillStyle='rgba(198,40,40,0.07)'; ctx2.fillRect(startX,startY,curX-startX,curY-startY);
+        ctx2.restore();
+      }
+    }
+
+    function getXY(e){
+      var r=cvs.getBoundingClientRect();
+      if(e.touches) return {x:e.touches[0].clientX-r.left, y:e.touches[0].clientY-r.top};
+      return {x:e.clientX-r.left, y:e.clientY-r.top};
+    }
+    function onDown(e){ e.preventDefault(); var p=getXY(e); startX=p.x; startY=p.y; drawing=true; }
+    function onMove(e){ if(!drawing)return; e.preventDefault(); var p=getXY(e); curX=p.x; curY=p.y; redraw(); }
+    function onUp(e){
+      if(!drawing)return; e.preventDefault();
+      var p=getXY(e); curX=p.x; curY=p.y; drawing=false;
+      if(Math.abs(curX-startX)>8&&Math.abs(curY-startY)>8)
+        rects.push({x:Math.min(startX,curX),y:Math.min(startY,curY),w:Math.abs(curX-startX),h:Math.abs(curY-startY)});
+      redraw();
+    }
+    cvs.addEventListener('mousedown',onDown); cvs.addEventListener('mousemove',onMove); cvs.addEventListener('mouseup',onUp);
+    cvs.addEventListener('touchstart',onDown,{passive:false}); cvs.addEventListener('touchmove',onMove,{passive:false}); cvs.addEventListener('touchend',onUp,{passive:false});
+
+    btnClear.onclick  = function(){ rects=[]; redraw(); };
+    btnCancel.onclick = function(){ document.body.removeChild(overlay); };
+
+    btnSave.onclick = function(){
+      if(rects.length===0){ document.body.removeChild(overlay); onSave && onSave(src); return; }
+      var baseImg=new Image();
+      baseImg.onload=function(){
+        var fc_cvs=document.createElement('canvas');
+        fc_cvs.width=baseImg.width; fc_cvs.height=baseImg.height;
+        var fc=fc_cvs.getContext('2d');
+        fc.drawImage(baseImg,0,0);
+        var sx=baseImg.width/cvs.width, sy=baseImg.height/cvs.height;
+        rects.forEach(function(rc,ri){
+          var rx=rc.x*sx, ry=rc.y*sy, rw=rc.w*sx, rh=rc.h*sy;
+          fc.save();
+          fc.strokeStyle='rgba(220,30,30,0.95)';
+          var lw=Math.max(2.5,baseImg.width/280);
+          fc.lineWidth=lw; fc.setLineDash([Math.max(8,baseImg.width/70),Math.max(4,baseImg.width/140)]);
+          fc.strokeRect(rx,ry,rw,rh);
+          fc.fillStyle='rgba(198,40,40,0.10)'; fc.fillRect(rx,ry,rw,rh);
+          fc.setLineDash([]);
+          var fsize=Math.max(13,baseImg.width/65);
+          var lblW=fsize*8, lblH=fsize*1.5;
+          var lx=rx, ly=ry-lblH<0?ry+2:ry-lblH;
+          fc.fillStyle='rgba(198,40,40,0.88)';
+          fc.beginPath(); fc.roundRect?fc.roundRect(lx,ly,lblW,lblH,3):fc.rect(lx,ly,lblW,lblH); fc.fill();
+          fc.fillStyle='#fff'; fc.font='bold '+fsize+'px Arial';
+          fc.fillText('⚠ Obs. '+(ri+1), lx+fsize*0.3, ly+fsize*1.1);
+          fc.restore();
+        });
+        var annotated=fc_cvs.toDataURL('image/jpeg',0.92);
+        fc_cvs.width=1; fc_cvs.height=1;
+        document.body.removeChild(overlay);
+        onSave && onSave(annotated);
+      };
+      baseImg.src=src;
+    };
+
+    if(img.complete && img.naturalWidth>0){ resizeCvs(); } else { img.onload=function(){ resizeCvs(); }; }
+    window.addEventListener('resize', resizeCvs);
+  };
+
+  // ===== ANOTACIÓN FOTO EN CARRUSEL OBSERVACIONES =====
+  window._anotarFoto = function(rIdx, fIdx){
+    var r=registros[rIdx];
+    var fotos=r.fotos||(r.foto?[r.foto]:[]);
+    if(!fotos[fIdx]) return;
+    _anotarFotoGeneral(fotos[fIdx], function(annotated){
+      r.fotos[fIdx]=annotated;
+      renderCarrusel();
+    });
+  };
   window.toggleEditar=function(idx){ var a=document.getElementById('editArea_'+idx); if(a) a.classList.toggle('activo'); };
   window.guardarEdicion=function(idx){
     registros[idx].observacion=normalizarTexto(document.getElementById('editObs_'+idx).value.trim());
@@ -4055,9 +4300,12 @@ document.addEventListener("DOMContentLoaded", function() {
     var contratoLabel = noContrato ? noContrato+'-'+anioContrato : anioContrato;
     var filas2=[
       {k:"Proyecto:",      v:nombreProyecto},
-      {k:"Contrato No.:",  v:contratoLabel},
-      {k:(numProfs>0?"Profesional 1:":"Profesional:"),  v:formatearUsuario(usuarioActivo)},
+      {k:"Contrato Constructora:",  v:contratoLabel},
     ];
+    if(noContratoInterv) filas2.push({k:"Contrato Interventoría:", v:noContratoInterv+'-'+anioContratoInterv});
+    filas2 = filas2.concat([
+      {k:(numProfs>0?"Profesional 1:":"Profesional:"),  v:formatearUsuario(usuarioActivo)},
+    ]);
     if(colaborador)  filas2.push({k:"Profesional 2:", v:colaborador.replace(/\./g,' ').toUpperCase()});
     if(colaborador3) filas2.push({k:"Profesional 3:", v:colaborador3.toUpperCase()});
     filas2 = filas2.concat([
@@ -4100,7 +4348,7 @@ document.addEventListener("DOMContentLoaded", function() {
     var anioLabel=String(new Date().getFullYear());
     doc.text(anioLabel, pw/2, 264, {align:'center'});
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(150,150,150);
-    doc.text('Sistema de Visita Técnica de Obra — v4.2', pw/2, 271, {align:'center'});
+    doc.text('Sistema de Visita Técnica de Obra — v5.0', pw/2, 271, {align:'center'});
 
     // Otro Profesional ya incluido en filas2 arriba
 
