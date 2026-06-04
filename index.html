@@ -1886,6 +1886,10 @@ document.addEventListener("DOMContentLoaded", function() {
           else noContrato='';
           if(datos.anioContrato){ anioContrato=datos.anioContrato; var ac=document.getElementById('anioContratoInput'); if(ac) ac.value=anioContrato; }
           else anioContrato=String(new Date().getFullYear());
+          if(datos.noContratoInterv){ noContratoInterv=datos.noContratoInterv; var nci=document.getElementById('noContratoIntervInput'); if(nci) nci.value=noContratoInterv; }
+          else noContratoInterv='';
+          if(datos.anioContratoInterv){ anioContratoInterv=datos.anioContratoInterv; var aci=document.getElementById('anioContratoIntervInput'); if(aci) aci.value=anioContratoInterv; }
+          else anioContratoInterv=String(new Date().getFullYear());
           if(datos.colaborador){ colaborador=datos.colaborador; var cc=document.getElementById('colaboradorInput'); if(cc) cc.value=colaborador; }
           else colaborador='';
           if(datos.colaborador3){ colaborador3=datos.colaborador3; var cc3=document.getElementById('colaborador3Input'); if(cc3) cc3.value=colaborador3; }
@@ -1895,6 +1899,14 @@ document.addEventListener("DOMContentLoaded", function() {
             registros.forEach(function(r){
               if(!r.solicitud) r.solicitud='Nueva';
               if(r.observacion) r.observacion = normalizarTexto(r.observacion);
+              // Reconstruir fecha desde tsSnapshot si está disponible (sesiones nuevas)
+              if(r._tsSnapshot != null && r._tsSnapshot !== undefined){
+                var _dR = new Date(r._tsSnapshot);
+                if(!isNaN(_dR.getTime())){
+                  var _pR = function(n){ return String(n).padStart(2,'0'); };
+                  r.fecha = _dR.toLocaleDateString('es-CO')+', '+_pR(_dR.getHours())+':'+_pR(_dR.getMinutes())+':'+_pR(_dR.getSeconds())+' '+(_dR.getHours()<12?'a. m.':'p. m.');
+                }
+              }
             });
           }
           if(datos.requerimientos && Array.isArray(datos.requerimientos)){
@@ -1931,6 +1943,14 @@ document.addEventListener("DOMContentLoaded", function() {
           registros.forEach(function(r){ var f=r.fotos||(r.foto?[r.foto]:[]); _fotoGlobalIdx+=f.length; });
           _fotoGlobalIdx += fotosAvanceObra.length;
           // Restaurar fechas personalizadas si vienen en el JSON
+          if(datos.fechaInformeISO){
+            var dInf = new Date(datos.fechaInformeISO);
+            _fechaInformeCustom = !isNaN(dInf.getTime()) ? dInf : null;
+          } else if(datos.fecha){
+            // Retrocompatibilidad: JSONs viejos tienen datos.fecha = fecha configurada por usuario
+            var dInfOld = new Date(datos.fecha);
+            _fechaInformeCustom = !isNaN(dInfOld.getTime()) ? dInfOld : null;
+          } else { _fechaInformeCustom = null; }
           if(datos.fechaVisita){
             var dv = new Date(datos.fechaVisita);
             if(!isNaN(dv.getTime())) _fechaVisitaCustom = dv; else _fechaVisitaCustom = null;
@@ -2798,7 +2818,17 @@ document.addEventListener("DOMContentLoaded", function() {
         if(_po && _po.coords){ _gpsCoord = _po.coords.latitude.toFixed(5)+','+_po.coords.longitude.toFixed(5); break; }
       }
     }
-    registros.push({ usuario:usuarioActivo, proyecto:nombreProyecto, fecha:new Date().toLocaleString('es-CO'),
+    // Determinar la fecha de la observación: usar el timestamp de la 1ª foto si existe
+    var _fechaObs;
+    if(fotosActualesOriginales.length > 0 && fotosActualesOriginales[0].tsSnapshot !== null && fotosActualesOriginales[0].tsSnapshot !== undefined){
+      var _dObs = new Date(fotosActualesOriginales[0].tsSnapshot);
+      var _padO = function(n){ return String(n).padStart(2,'0'); };
+      _fechaObs = _dObs.toLocaleDateString('es-CO')+', '+_padO(_dObs.getHours())+':'+_padO(_dObs.getMinutes())+':'+_padO(_dObs.getSeconds())+' '+(_dObs.getHours()<12?'a. m.':'p. m.');
+    } else {
+      _fechaObs = new Date().toLocaleString('es-CO');
+    }
+    registros.push({ usuario:usuarioActivo, proyecto:nombreProyecto, fecha:_fechaObs,
+      _tsSnapshot:(fotosActualesOriginales.length>0 && fotosActualesOriginales[0].tsSnapshot!=null ? fotosActualesOriginales[0].tsSnapshot : null),
       fotos:fotosActuales.slice(), observacion:obs, disciplina:dis, lugar:lug, responsable:res, impacto:imp, solicitud:sol||'Nueva',
       avanceAnterior:_avAnt, avanceActual:_avAct, gps:_gpsCoord,
       coordDisciplinas:_coordDisArr });
@@ -3976,6 +4006,7 @@ document.addEventListener("DOMContentLoaded", function() {
       +'<button onclick="toggleEditar('+obsIndex+')" class="btn-small btn-secundario" style="width:auto;margin-top:10px;">Editar observacion</button>'
       +'<div id="editArea_'+obsIndex+'" class="obs-edit-area">'
       +'<label>Observacion:</label><textarea id="editObs_'+obsIndex+'" rows="3">'+r.observacion+'</textarea>'
+      +'<label>Fecha y hora obs.:</label><input type="datetime-local" id="editFecha_'+obsIndex+'" value="'+window._fechaStrToLocal(r.fecha||'')+'" style="width:100%;padding:7px;border:1.5px solid #ddd;border-radius:8px;font-size:12px;margin-bottom:4px;">'
       +'<label>Disciplina:</label><select id="editDisc_'+obsIndex+'">'
       +['Arquitectura','Estructura','Electrica','Hidraulica','HVAC','RCI','Iluminacion','Seguridad Electronica','Comunicaciones','Obra','Coordinacion','Ordes y Aseso','SST'].map(function(d){ return '<option '+(d===r.disciplina?'selected':'')+'>'+d+'</option>'; }).join('')
       +'</select>'
@@ -4098,7 +4129,9 @@ document.addEventListener("DOMContentLoaded", function() {
     btnSave.onclick = function(){
       window.removeEventListener('resize',onResize);
       if(rects.length===0){ document.body.removeChild(overlay); onSave&&onSave(src); return; }
-      var baseImg=new Image(); baseImg.crossOrigin='anonymous';
+      var baseImg=new Image();
+      // NO establecer crossOrigin para dataURLs — causa falla en iOS Safari (canvas tainted)
+      if(src.indexOf('data:') !== 0) baseImg.crossOrigin='anonymous';
       baseImg.onload=function(){
         var fc=document.createElement('canvas');
         fc.width=baseImg.width; fc.height=baseImg.height;
@@ -4167,9 +4200,43 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     renderCarrusel();
   };
+  // Helper: convierte "3/6/2026, 4:25:35 p. m." → "2026-06-03T16:25" para input datetime-local
+  window._fechaStrToLocal = function(fechaStr){
+    try {
+      if(!fechaStr) return '';
+      // Formato: "D/M/YYYY, HH:MM:SS a. m." o "p. m."
+      var m = fechaStr.match(/(\d+)\/(\d+)\/(\d+),\s*(\d+):(\d+):(\d+)\s*(a\.?\s*m\.?|p\.?\s*m\.?)/i);
+      if(!m) return '';
+      var dia=parseInt(m[1]), mes=parseInt(m[2])-1, anio=parseInt(m[3]);
+      var hh=parseInt(m[4]), mm=parseInt(m[5]), ss=parseInt(m[6]);
+      var ampm = m[7].replace(/\s|\./g,'').toLowerCase();
+      if(ampm==='pm' && hh<12) hh+=12;
+      if(ampm==='am' && hh===12) hh=0;
+      var pad=function(n){return String(n).padStart(2,'0');};
+      return anio+'-'+pad(mes+1)+'-'+pad(dia)+'T'+pad(hh)+':'+pad(mm);
+    } catch(e){ return ''; }
+  };
+  // Helper: convierte valor datetime-local "2026-06-03T16:25" → "3/6/2026, 16:25:00 p. m."
+  window._localToFechaStr = function(val){
+    try {
+      if(!val) return '';
+      var d = new Date(val);
+      if(isNaN(d.getTime())) return '';
+      var pad=function(n){return String(n).padStart(2,'0');};
+      return d.getDate()+'/'+( d.getMonth()+1)+'/'+d.getFullYear()+', '
+        +pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' '
+        +(d.getHours()<12?'a. m.':'p. m.');
+    } catch(e){ return ''; }
+  };
   window.toggleEditar=function(idx){ var a=document.getElementById('editArea_'+idx); if(a) a.classList.toggle('activo'); };
   window.guardarEdicion=function(idx){
     registros[idx].observacion=normalizarTexto(document.getElementById('editObs_'+idx).value.trim());
+    // Actualizar fecha si se modificó
+    var fechaEl=document.getElementById('editFecha_'+idx);
+    if(fechaEl && fechaEl.value){
+      var nuevaFecha = window._localToFechaStr(fechaEl.value);
+      if(nuevaFecha){ registros[idx].fecha = nuevaFecha; registros[idx]._tsSnapshot = new Date(fechaEl.value).getTime(); }
+    }
     registros[idx].disciplina=document.getElementById('editDisc_'+idx).value;
     registros[idx].lugar=document.getElementById('editLugar_'+idx).value.trim();
     registros[idx].responsable=document.getElementById('editResp_'+idx).value.trim();
@@ -4463,11 +4530,11 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.text('INTRODUCCIÓN', pw/2, yInt+7.5, {align:'center'});
     doc.setTextColor(0,0,0); yInt += 18;
 
-    var numContratoIntro = noContrato ? noContrato+'-'+anioContrato : 'XXXX-'+anioContrato;
+    var numContratoIntro = noContratoInterv ? noContratoInterv+'-'+anioContratoInterv : (noContrato ? noContrato+'-'+anioContrato : 'XXXX-'+anioContrato);
     var introTexto = [
       'El presente informe consigna las observaciones técnicas evidenciadas durante las visitas de obra realizadas en el marco del seguimiento al proyecto. Estas visitas tienen como finalidad registrar las condiciones constructivas observadas en sitio y documentar aquellas situaciones que, por su naturaleza, resultan atípicas o requieren aclaración por parte de los actores responsables del proceso constructivo.',
       '',
-      'El documento se presenta en calidad de apoyo a la supervisión del Contrato No. '+numContratoIntro+', con el propósito de aportar insumos para el adecuado seguimiento de la ejecución de la obra. En este sentido, las observaciones aquí consignadas se limitan al registro objetivo de lo evidenciado en campo, sin que ello implique la emisión de conceptos técnicos vinculantes, validaciones o aprobaciones sobre las condiciones constructivas.',
+      'El documento se presenta en calidad de apoyo a la supervisión del Contrato de Interventoría No. '+numContratoIntro+', con el propósito de aportar insumos para el adecuado seguimiento de la ejecución de la obra. En este sentido, las observaciones aquí consignadas se limitan al registro objetivo de lo evidenciado en campo, sin que ello implique la emisión de conceptos técnicos vinculantes, validaciones o aprobaciones sobre las condiciones constructivas.',
       '',
       'Se precisa que no se ejercen funciones propias de la interventoría ni se asumen responsabilidades asociadas a dicho rol. En consecuencia, cualquier análisis técnico detallado, pronunciamiento formal o verificación de la conformidad del proyecto con los parámetros contractuales y normativos aplicables es competencia exclusiva del interventor contractual, conforme a las obligaciones establecidas en el respectivo contrato.',
       '',
@@ -5421,7 +5488,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // Generar ZIP con PDF + JSON + Fotos
     var reportePdfBlob = doc.output('blob');
     var nombreBase = generarNombreBase();
-    var datos = {proyecto:nombreProyecto, usuario:usuarioActivo, fecha:new Date().toLocaleString('es-CO'), registros:registros, fotosAvanceObra:fotosAvanceObra, requerimientos:requerimientos, comentarioFinal:comentarioFinalPDF, noContrato:noContrato, anioContrato:anioContrato, colaborador:colaborador, colaborador3:colaborador3, anexosDocs:anexosDocs.map(function(a){return {nombre:a.nombre,tipo:a.tipo,src:a.tipo==='imagen'?a.src:'',fileName:a.fileName||''};}), avanceFisicoAnterior:avanceFisicoAnterior, avanceFisicoActual:avanceFisicoActual, coordsProyecto:coordsProyecto };
+    var datos = {proyecto:nombreProyecto, usuario:usuarioActivo, fecha:new Date().toLocaleString('es-CO'), fechaInformeISO:(_fechaInformeCustom ? _fechaInformeCustom.toISOString() : null), registros:registros, fotosAvanceObra:fotosAvanceObra, requerimientos:requerimientos, comentarioFinal:comentarioFinalPDF, noContrato:noContrato, anioContrato:anioContrato, noContratoInterv:noContratoInterv, anioContratoInterv:anioContratoInterv, colaborador:colaborador, colaborador3:colaborador3, anexosDocs:anexosDocs.map(function(a){return {nombre:a.nombre,tipo:a.tipo,src:a.tipo==='imagen'?a.src:'',fileName:a.fileName||''};}), avanceFisicoAnterior:avanceFisicoAnterior, avanceFisicoActual:avanceFisicoActual, coordsProyecto:coordsProyecto };
     var jsonStr = JSON.stringify(datos, null, 2);
 
     // Merge PDF annexes using pdf-lib
@@ -5521,13 +5588,24 @@ document.addEventListener("DOMContentLoaded", function() {
         'BRIGADA XIII':'Brigada XIII','PREDIOS':'Adquisición de Predios'
       };
       var nombreProyectoCorto = nombreProyecto;
-      var nombreProyectoLargo = (nombresLargos[nombreProyecto]||nombreProyecto)+',';
+      // Sin coma extra: el template ya incluye la coma en el texto que sigue al placeholder
+      var nombreProyectoLargo = (nombresLargos[nombreProyecto]||nombreProyecto);
       var oblXml;
       if(nombreProyecto==='CER FASE II'){
         oblXml = '<w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b/><w:bCs/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">CLÁUSULA OCTAVA. - OBLIGACIONES ESPECÍFICAS DEL CONTRATISTA:</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">6. Revisar y aprobar dentro de los dos (2) días hábiles siguientes a la presentación por parte del contratista de obra, el Plan de Trabajo Detallado conforme a las obligaciones y especificaciones técnicas del contrato de obra.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">7. Velar porque el contratista de obra cumpla con todas las obligaciones generales y especificas incluidas en el contrato de obra.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">8. Cumplir con cada una de las obligaciones asignadas al interventor y que hagan parte del contrato de obra.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">9. Realizar el seguimiento a la gestión de las autorizaciones y/o permisos necesarios para la ejecución de los contratos de obra por cada frente.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">10. Realizar de común acuerdo con el contratista de obra y la supervisión, reuniones de seguimiento a los contratos de obra por cada frente.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">11. Suministrar a la supervisión del contrato, la información y documentación que éste requiera, sin ningún tipo de restricción o condición.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">12. Validar que los contratistas cuenten de forma oportuna con los materiales, herramientas y equipos para la ejecución de las obras programadas.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">13. Verificar y certificar que los contratistas empleen herramientas y equipos certificados y con calibración vigente.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">14. Mantener actualizado el balance presupuestal y el control sobre los recursos, y dar aviso cuando estos se agoten.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">15. Suministrar a la Supervisión del contrato, la información y documentación que éste requiera, sin ningún tipo de restricción o condición.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">16. Revisar y validar el volumen mensual de Residuos de Construcción y Demolición – RCD, de acuerdo con la Resolución 1257 de 2021 y la Resolución 01115 de 2012.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">17. Revisar y aprobar, dentro de los tres (3) días hábiles siguientes, las fichas técnicas de los elementos a utilizar, verificando que estén libres de fibra de asbesto, en cumplimiento de la Ley 1968 de 2019.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">18. Las demás derivadas de la naturaleza misma del contrato.</w:t></w:r></w:p>';
+      } else if(nombreProyecto==='URI NORTE'){
+        oblXml = '<w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b/><w:bCs/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">7.2. OBLIGACIONES ESPECÍFICAS DEL CONTRATISTA:</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">1. Desarrollar el objeto del contrato de acuerdo con las especificaciones, los anexos técnicos y demás documentos que hagan parte del presente proceso de contratación y el contrato principal de obra.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">7. Velar porque el contratista de obra cumpla con todas las obligaciones generales y específicas incluidas en el contrato de obra.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">13. Realizar de común acuerdo con el contratista de obra y la supervisión, reuniones de seguimiento al contrato de obra, con el fin de atender las observaciones presentadas a la SDSCJ, para tomar las acciones que se deriven de la ejecución del contrato, sin perjuicio de las solicitudes, requerimientos adicionales o reuniones extraordinarias, que sean necesarias para garantizar el adecuado desarrollo del proyecto.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">15. Suministrar a la supervisión del contrato, la información y documentación que éste requiera, sin ningún tipo de restricción o condición y en los términos y plazos que sean establecidos por el supervisor.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">16. Validar que el contratista de obra cuente de forma oportuna y suficiente, con los materiales, herramientas y equipos para la ejecución de las obras programadas y priorizadas según cronograma aprobado en el plan de trabajo.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">17. Verificar y certificar que, para la ejecución de actividades de obra, los contratistas empleen herramientas, equipos certificados y con calibración vigente, así como el uso adecuado de los elementos de protección personal individual o colectiva de acuerdo con los niveles de tensión en los que se opere.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">22. Suministrar a la Supervisión del contrato, la información y documentación que éste requiera, sin ningún tipo de restricción o condición.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">29. Implementar un Sistema de Gestión de la Seguridad y Salud en el Trabajo (SG-SST), dando cumplimiento a las directrices y estándares establecidos en el Decreto 1072 del 26 de mayo de 2015 y en la Resolución 0312 del 13 de febrero de 2019, o normas que los modifiquen o sustituyan, incluyendo matriz legal, identificación de peligros, evaluación y valoración de riesgos, medidas de prevención y control frente a peligros/riesgos, programa de capacitaciones, programa de inspecciones, plan de emergencias y demás componentes exigidos por la legislación aplicable vigente.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">30. Implementar y dar cumplimiento a las directrices del Decreto 1443 de 2014 "Por el cual se dictan disposiciones para la implementación del Sistema de Gestión de la Seguridad y Salud en el Trabajo (SG-SST)" y demás normas vigentes de higiene y salud y seguridad en el trabajo. Se deberá vincular personal con cualquier contingencia que con referencia a dicho personal se pueda presentar durante la ejecución del contrato.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">31. Implementar y dar cumplimiento a lo establecido en la Resolución 2400 de 1979 del Ministerio de Trabajo "Por la cual se establecen algunas disposiciones sobre vivienda, higiene y seguridad en los establecimientos de trabajo" o las normas que lo modifiquen, aclaren o sustituyan.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">34. Adoptar todas las medidas de seguridad industrial que prevengan la ocurrencia de accidentes durante la ejecución del objeto contractual. El contratista deberá dotar a sus empleados de los elementos de seguridad industrial y de protección personal necesarios para la ejecución de las labores propias del contrato.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">36. Generar constancia de las capacitaciones dirigidas a su personal, en materia de gestión ambiental, seguridad y salud en el trabajo.</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">47. Las demás derivadas de la naturaleza misma del contrato.</w:t></w:r></w:p>';
       } else {
         oblXml = '<w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b w:val=\"false\"/><w:bCs w:val=\"false\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">[ESCRIBA AQUÍ LAS OBLIGACIONES CONTRACTUALES APLICABLES AL PROYECTO '+nombreProyecto+']</w:t></w:r></w:p>';
       }
+      // Póliza por proyecto
+      var polizasProyecto = { 'URI NORTE':'21-4-101456437' };
+      var polizaDoc = polizasProyecto[nombreProyecto] || 'XX-XX-XXXXXXX-X';
+      // Número de contrato interventoría para el DOCX
+      var contratoDocx = noContratoInterv ? noContratoInterv+'-'+anioContratoInterv : (noContrato ? noContrato+'-'+anioContrato : 'XXXX-XXXX');
+      // Nombre interventor por proyecto
+      var interventoresProyecto = { 'URI NORTE':'Consorcio Alianza Interventores', 'URI TUNJUELITO':'Consorcio Alianza Interventores', 'CER FASE II':'TOTAL INC S.A.S.' };
+      var nombreInterventor = interventoresProyecto[nombreProyecto] || '[NOMBRE DEL INTERVENTOR]';
       var pObl = '<w:p><w:pPr><w:spacing w:after=\"80\" w:before=\"80\" w:line=\"276\"/><w:jc w:val=\"both\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:cs=\"Arial\" w:eastAsia=\"Arial\" w:hAnsi=\"Arial\"/><w:b/><w:bCs/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">{{OBLIGACIONES}}</w:t></w:r></w:p>';
       JSZip.loadAsync(SIGA_B64,{base64:true}).then(function(docxZip){
         var xmlFile=docxZip.file('word/document.xml');
@@ -5537,8 +5615,9 @@ document.addEventListener("DOMContentLoaded", function() {
             .replace(/\{\{NOMBRE_ANEXO\}\}/g,         nombreAnexo)
             .replace(/\{\{NOMBRE_PROYECTO\}\}/g,       nombreProyectoCorto)
             .replace(/\{\{NOMBRE_PROYECTO_LARGO\}\}/g, nombreProyectoLargo)
-            .replace(/\{\{CONTRATO\}\}/g,              'XXXX-XXXX')
-            .replace(/\{\{POLIZA\}\}/g,                'XX-XX-XXXXXXX-X')
+            .replace(/\{\{CONTRATO\}\}/g,              contratoDocx)
+            .replace(/\{\{POLIZA\}\}/g,                polizaDoc)
+            .replace(/\{\{INTERVENTOR\}\}/g,           nombreInterventor)
             .replace(/\{\{FECHA_VISITA_LARGA\}\}/g,    fechaVisitaLarga)
             .replace(/\{\{FECHA_VISITA_CORTA\}\}/g,    fechaVisitaCorta)
             .replace(pObl,                          oblXml);
@@ -5597,9 +5676,11 @@ document.addEventListener("DOMContentLoaded", function() {
     var datos = {
       proyecto:nombreProyecto, usuario:usuarioActivo,
       fecha:(_fechaInformeCustom ? _fechaInformeCustom : new Date()).toLocaleString('es-CO'),
+      fechaInformeISO:(_fechaInformeCustom ? _fechaInformeCustom.toISOString() : null),
       fechaVisita:(_fechaVisitaCustom ? _fechaVisitaCustom : (_stampaConfig && _stampaConfig.activo && _stampaConfig.fechaInicio ? _stampaConfig.fechaInicio : new Date())).toLocaleString('es-CO'),
       registros:registros, fotosAvanceObra:fotosAvanceObra, requerimientos:requerimientos,
       comentarioFinal:comentarioGuardar, noContrato:noContrato, anioContrato:anioContrato,
+      noContratoInterv:noContratoInterv, anioContratoInterv:anioContratoInterv,
       colaborador:colaborador, colaborador3:colaborador3,
       anexosDocs:anexosDocs,  // guarda src completo (imágenes y PDFs)
       avanceFisicoAnterior:avanceFisicoAnterior, avanceFisicoActual:avanceFisicoActual, coordsProyecto:coordsProyecto
