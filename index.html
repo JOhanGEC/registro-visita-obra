@@ -1215,6 +1215,38 @@ button:active { transform:translateY(0); }
   </div>
   <button id="btnVerRequerimientos" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#555,#333);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);margin:4px 0;">📋 Requerimientos (<span id="contadorReq">0</span>)</button>
   <button id="btnVerAnexosDocs" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#c62828,#a31515);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(198,40,40,0.3);margin:4px 0;">📎 Anexos (<span id="contadorAnexosDocs">0</span>)</button>
+  <!-- SOPORTES PDF DEL INFORME — obligatorio para exportar -->
+  <div id="bloqueInformeRadicado" style="margin:6px 0 4px;padding:13px 14px 12px;background:#fff8e1;border:1.5px solid rgba(230,81,0,0.35);border-radius:10px;">
+    <div style="font-weight:700;color:#e65100;font-size:13px;margin-bottom:10px;">📎 Soportes del Informe <span style="font-weight:400;font-size:11px;color:#888;">(obligatorio para exportar)</span></div>
+    <!-- PDF Informe Anterior -->
+    <div style="margin-bottom:10px;">
+      <label style="display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:5px;">📄 PDF Informe Anterior</label>
+      <div id="pdfInformeZone" onclick="document.getElementById('pdfInformeFile').click()"
+        style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px dashed rgba(230,81,0,0.5);border-radius:8px;background:#fffbf5;cursor:pointer;">
+        <span style="font-size:22px;flex-shrink:0;">📄</span>
+        <div style="flex:1;min-width:0;">
+          <div id="pdfInformeNombre" style="font-size:12px;font-weight:600;color:#e65100;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Sin archivo — toca para seleccionar</div>
+          <div style="font-size:10px;color:#999;margin-top:1px;">Solo archivos PDF</div>
+        </div>
+        <span id="pdfInformeCheck" style="font-size:18px;display:none;">✅</span>
+      </div>
+      <input type="file" id="pdfInformeFile" accept=".pdf,application/pdf" style="display:none;margin:0;">
+    </div>
+    <!-- PDF Radicado SIGA Anterior -->
+    <div>
+      <label style="display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:5px;">📋 PDF Radicado SIGA Anterior</label>
+      <div id="pdfSigaZone" onclick="document.getElementById('pdfSigaFile').click()"
+        style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px dashed rgba(230,81,0,0.5);border-radius:8px;background:#fffbf5;cursor:pointer;">
+        <span style="font-size:22px;flex-shrink:0;">📋</span>
+        <div style="flex:1;min-width:0;">
+          <div id="pdfSigaNombre" style="font-size:12px;font-weight:600;color:#e65100;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Sin archivo — toca para seleccionar</div>
+          <div style="font-size:10px;color:#999;margin-top:1px;">Solo archivos PDF</div>
+        </div>
+        <span id="pdfSigaCheck" style="font-size:18px;display:none;">✅</span>
+      </div>
+      <input type="file" id="pdfSigaFile" accept=".pdf,application/pdf" style="display:none;margin:0;">
+    </div>
+  </div>
   <!-- COMENTARIO FINAL / CONCLUSIÓN -->
   <div style="margin:10px 0 4px;padding:14px 14px 12px;background:#f9f6ff;border:1.5px solid rgba(100,60,180,0.22);border-radius:10px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
@@ -1277,6 +1309,7 @@ button:active { transform:translateY(0); }
   </div>
   <!-- Botón ver anexos de avance de obra -->
   <button id="btnVerAnexos" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(21,101,192,0.3);margin:4px 0;">📸 Ver Anexo Avance de Obra (<span id="contadorAnexos">0</span> fotos)</button>
+  <button id="btnVerGaleria" onclick="window._abrirGaleriaGlobal()" style="width:100%;padding:11px;border-radius:8px;border:none;background:linear-gradient(135deg,#1a237e,#283593);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 16px rgba(26,35,126,0.5);margin:4px 0;letter-spacing:0.4px;">✨ Ver Todas las Fotos — Galería 3D</button>
   <div class="nav-obs">
     <button id="btnObsAnterior">&#9664;</button>
     <span class="obs-indicator" id="obsIndicador">1 / 1</span>
@@ -1888,6 +1921,8 @@ document.addEventListener("DOMContentLoaded", function() {
           else anioContrato=String(new Date().getFullYear());
           if(datos.noContratoInterv){ noContratoInterv=datos.noContratoInterv; var nci=document.getElementById('noContratoIntervInput'); if(nci) nci.value=noContratoInterv; }
           else noContratoInterv='';
+          if(datos.numInforme){ var _niEl=document.getElementById('numInformeInput'); if(_niEl) _niEl.value=datos.numInforme; }
+          if(datos.radicadoSigaAnterior){ var _rsEl=document.getElementById('radicadoSigaInput'); if(_rsEl) _rsEl.value=datos.radicadoSigaAnterior; }
           if(datos.anioContratoInterv){ anioContratoInterv=datos.anioContratoInterv; var aci=document.getElementById('anioContratoIntervInput'); if(aci) aci.value=anioContratoInterv; }
           else anioContratoInterv=String(new Date().getFullYear());
           if(datos.colaborador){ colaborador=datos.colaborador; var cc=document.getElementById('colaboradorInput'); if(cc) cc.value=colaborador; }
@@ -1899,6 +1934,18 @@ document.addEventListener("DOMContentLoaded", function() {
             registros.forEach(function(r){
               if(!r.solicitud) r.solicitud='Nueva';
               if(r.observacion) r.observacion = normalizarTexto(r.observacion);
+              // Restaurar _fotosOriginales y _fotosRects desde campos serializados
+              // Prioridad: _fotosOriginalesJSON (exportado) > _fotosOriginales (live en sesión)
+              if(r._fotosOriginalesJSON && Object.keys(r._fotosOriginalesJSON).length>0){
+                r._fotosOriginales = JSON.parse(JSON.stringify(r._fotosOriginalesJSON));
+              } else if(!r._fotosOriginales){
+                r._fotosOriginales = {};
+              }
+              if(r._fotosRectsJSON && Object.keys(r._fotosRectsJSON).length>0){
+                r._fotosRects = JSON.parse(JSON.stringify(r._fotosRectsJSON));
+              } else if(!r._fotosRects){
+                r._fotosRects = {};
+              }
               // Reconstruir fecha desde tsSnapshot si está disponible (sesiones nuevas)
               if(r._tsSnapshot != null && r._tsSnapshot !== undefined){
                 var _dR = new Date(r._tsSnapshot);
@@ -1984,8 +2031,39 @@ document.addEventListener("DOMContentLoaded", function() {
             }
           });
           if(!jsonFile) { alert("No se encontró un archivo .json dentro del ZIP"); return; }
-          jsonFile.async('string').then(function(contenido) {
-            procesarJSON(contenido);
+          // También indexar fotos originales (_orig) para restaurar señales
+          var origFotos = {}; // "obs01_foto01" -> dataUrl
+          var origPromises = [];
+          zip.forEach(function(path, entry){
+            var m = path.match(/fotos[/\\]obs(\d+)_foto(\d+)_orig\.jpg$/i);
+            if(m){
+              origPromises.push(entry.async('base64').then(function(b64){
+                var key = 'obs'+m[1]+'_foto'+m[2];
+                origFotos[key] = 'data:image/jpeg;base64,'+b64;
+              }));
+            }
+          });
+          Promise.all(origPromises).then(function(){
+            jsonFile.async('string').then(function(contenido) {
+              procesarJSON(contenido);
+              // Después de procesar el JSON, restaurar _fotosOriginales desde el ZIP
+              if(Object.keys(origFotos).length > 0){
+                registros.forEach(function(r, ri){
+                  var obsKey = 'obs'+String(ri+1).padStart(2,'0');
+                  var fotos = r.fotos||(r.foto?[r.foto]:[]);
+                  fotos.forEach(function(_, fi){
+                    var fotoKey = obsKey+'_foto'+String(fi+1).padStart(2,'0');
+                    if(origFotos[fotoKey]){
+                      if(!r._fotosOriginales) r._fotosOriginales = {};
+                      // Solo restaurar si no hay ya uno (el JSON tiene prioridad)
+                      if(!r._fotosOriginales[fi]){
+                        r._fotosOriginales[fi] = origFotos[fotoKey];
+                      }
+                    }
+                  });
+                });
+              }
+            });
           });
         }).catch(function(){ alert("Error al leer el archivo ZIP"); });
       };
@@ -2552,8 +2630,20 @@ document.addEventListener("DOMContentLoaded", function() {
     if(!p){ alert("Debe seleccionar el proyecto"); return; }
     nombreProyecto=p;
     noContrato=document.getElementById("noContratoInput").value.trim();
+    if(!noContrato){
+      var el=document.getElementById("noContratoInput");
+      el.style.borderColor='#c62828'; el.focus();
+      alert("⚠️ El No. de Contrato (Constructora) es obligatorio."); return;
+    }
+    document.getElementById("noContratoInput").style.borderColor='';
     anioContrato=document.getElementById("anioContratoInput").value;
     noContratoInterv=document.getElementById("noContratoIntervInput").value.trim();
+    if(!noContratoInterv){
+      var el2=document.getElementById("noContratoIntervInput");
+      el2.style.borderColor='#c62828'; el2.focus();
+      alert("⚠️ El No. de Contrato (Interventoría) es obligatorio."); return;
+    }
+    document.getElementById("noContratoIntervInput").style.borderColor='';
     var _anioIntervEl=document.getElementById("anioContratoIntervInput");
     anioContratoInterv=_anioIntervEl?_anioIntervEl.value:anioContrato;
     // Verificar usuarios bloqueados en campos Profesional
@@ -3974,7 +4064,7 @@ document.addEventListener("DOMContentLoaded", function() {
     var ci={'Critico':'impacto-critico','Crítico':'impacto-critico','Alto':'impacto-alto','Medio':'impacto-medio','Bajo':'impacto-bajo'}[r.impacto]||'';
     var fHTML='';
     if(fotos.length>0){
-      fHTML='<div class="carrusel-fotos"><img src="'+fotos[fotoIndex]+'" id="obsCarruselImg" alt="Foto '+(fotoIndex+1)+'">'
+      fHTML='<div class="carrusel-fotos"><img src="'+fotos[fotoIndex]+'" id="obsCarruselImg" alt="Foto '+(fotoIndex+1)+'" onclick="window._anotarFoto('+obsIndex+','+fotoIndex+')" style="cursor:pointer;border:2px dashed rgba(198,40,40,0.45);" title="✏️ Toca para señalar">'
         +'<div class="nav-fotos">'
         +'<button '+(fotoIndex===0?'disabled':'')+' onclick="cambiarFoto(-1)">&#9664;</button>'
         +'<span class="foto-indicator">Foto '+(fotoIndex+1)+' de '+fotos.length+'</span>'
@@ -4024,17 +4114,44 @@ document.addEventListener("DOMContentLoaded", function() {
 
   window.cambiarFoto=function(dir){ var r=registros[obsIndex]; var fotos=r.fotos||(r.foto?[r.foto]:[]); fotoIndex=Math.max(0,Math.min(fotos.length-1,fotoIndex+dir)); renderCarrusel(); };
 
-  // ===== ANOTACIÓN GENÉRICA: dibuja rectángulos sobre cualquier foto =====
-  window._anotarFotoGeneral = function(src, onSave, obsNumLabel){
+  // ===== ANOTACIÓN GENÉRICA: 1 dedo · seleccionar/mover/redimensionar/eliminar/editar etiqueta =====
+  window._anotarFotoGeneral = function(src, onSave, obsNumLabel, initialRects){
     var labelBase = obsNumLabel || 'Obs.';
-    var overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;';
 
+    // ── MODOS: 'draw' | 'select' ──
+    var mode = 'draw';
+    var selectedIdx = -1;
+    var dragPhase = null;       // null | 'move' | 'resize'
+    var dragOffX=0, dragOffY=0, dragHandleIdx=-1;
+    var pointerDownX=0, pointerDownY=0, pointerMoved=false;
+    var HANDLE_R = 10;          // radio handles resize (px canvas, táctil)
+
+    // ── overlay principal ──
+    var overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;';
+
+    // ── instrucción dinámica ──
     var instrEl = document.createElement('div');
-    instrEl.style.cssText = 'color:#fff;font-family:Montserrat,sans-serif;font-size:11px;margin-bottom:8px;text-align:center;opacity:0.7;letter-spacing:0.5px;flex-shrink:0;';
-    instrEl.innerText = 'Arrastra para señalar · ↩ Deshacer el último · Guardar para confirmar';
+    instrEl.style.cssText = 'color:#fff;font-family:Montserrat,sans-serif;font-size:11px;margin-bottom:5px;text-align:center;opacity:0.75;letter-spacing:0.4px;flex-shrink:0;min-height:15px;';
     overlay.appendChild(instrEl);
 
+    // ── barra de modo ──
+    var modeRow = document.createElement('div');
+    modeRow.style.cssText = 'display:flex;gap:6px;margin-bottom:6px;width:100%;max-width:500px;flex-shrink:0;';
+    function mkModeBtn(html, val){
+      var b = document.createElement('button');
+      b.innerHTML = html;
+      b.style.cssText = 'flex:1;padding:8px 4px;border-radius:8px;border:2px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.07);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;min-height:40px;transition:background 0.15s,border-color 0.15s;';
+      b.onclick = function(){ setMode(val); };
+      return b;
+    }
+    var btnModeDraw   = mkModeBtn('✏️ Dibujar', 'draw');
+    var btnModeSelect = mkModeBtn('☝️ Seleccionar', 'select');
+    modeRow.appendChild(btnModeDraw);
+    modeRow.appendChild(btnModeSelect);
+    overlay.appendChild(modeRow);
+
+    // ── imagen + canvas ──
     var wrap = document.createElement('div');
     wrap.style.cssText = 'position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;';
 
@@ -4044,56 +4161,112 @@ document.addEventListener("DOMContentLoaded", function() {
     img.draggable = false;
 
     var cvs = document.createElement('canvas');
-    cvs.style.cssText = 'position:absolute;top:0;left:0;cursor:crosshair;touch-action:none;';
+    cvs.style.cssText = 'position:absolute;top:0;left:0;touch-action:none;cursor:crosshair;';
 
-    wrap.appendChild(img); wrap.appendChild(cvs);
+    // ── menú contextual flotante ──
+    var ctxMenu = document.createElement('div');
+    ctxMenu.style.cssText = 'position:absolute;display:none;z-index:20;background:rgba(18,18,18,0.97);border-radius:10px;padding:5px;box-shadow:0 4px 20px rgba(0,0,0,0.6);min-width:155px;';
+    function mkCtxBtn(html, color, fn){
+      var b = document.createElement('button');
+      b.innerHTML = html;
+      b.style.cssText = 'display:block;width:100%;padding:10px 12px;border:none;background:none;color:'+color+';font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;text-align:left;border-radius:7px;';
+      b.ontouchstart = function(e){ e.stopPropagation(); };
+      b.onclick = function(e){ e.stopPropagation(); fn(); };
+      return b;
+    }
+    ctxMenu.appendChild(mkCtxBtn('✏️ Editar etiqueta', '#90caf9', function(){ editLabel(); }));
+    ctxMenu.appendChild(mkCtxBtn('🗑 Eliminar señal',  '#ef9a9a', function(){ deleteSelected(); }));
+    ctxMenu.appendChild(mkCtxBtn('✕ Cerrar', 'rgba(255,255,255,0.4)', function(){ hideCtxMenu(); }));
+
+    wrap.appendChild(img);
+    wrap.appendChild(cvs);
+    wrap.appendChild(ctxMenu);
     overlay.appendChild(wrap);
 
+    // ── botones inferiores ──
     var btnRow = document.createElement('div');
-    btnRow.style.cssText = 'display:flex;gap:5px;margin-top:8px;width:100%;max-width:500px;flex-shrink:0;';
-
+    btnRow.style.cssText = 'display:flex;gap:5px;margin-top:7px;width:100%;max-width:500px;flex-shrink:0;';
     function mkBtn(html,css){ var b=document.createElement('button'); b.innerHTML=html; b.style.cssText=css+'min-height:44px;'; return b; }
     var btnSave  = mkBtn('✅ Guardar','flex:2;padding:10px 6px;border-radius:8px;border:none;background:linear-gradient(135deg,#c62828,#a31515);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;');
     var btnUndo  = mkBtn('↩','flex:0 0 44px;width:44px;padding:10px 0;border-radius:8px;border:1.5px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.07);color:#fff;font-size:16px;cursor:pointer;text-align:center;');
     var btnClear = mkBtn('🗑','flex:0 0 44px;width:44px;padding:10px 0;border-radius:8px;border:1.5px solid rgba(255,100,100,0.4);background:rgba(255,50,50,0.08);color:#ffaaaa;font-size:16px;cursor:pointer;text-align:center;');
     var btnCancel= mkBtn('Cancelar','flex:1;padding:10px 6px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.15);background:transparent;color:rgba(255,255,255,0.45);font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;cursor:pointer;');
-
     [btnSave,btnUndo,btnClear,btnCancel].forEach(function(b){ btnRow.appendChild(b); });
     overlay.appendChild(btnRow);
     document.body.appendChild(overlay);
 
-    var rects=[], drawing=false, startX=0, startY=0, curX=0, curY=0;
+    // ── estado dibujo ──
+    var rects=(initialRects && initialRects.length ? JSON.parse(JSON.stringify(initialRects)) : []), drawing=false, startX=0, startY=0, curX=0, curY=0;
 
+    // ── sync tamaño canvas ──
     function syncCvs(){
       var ir=img.getBoundingClientRect(), wr=wrap.getBoundingClientRect();
       if(ir.width===0||ir.height===0){ setTimeout(syncCvs,60); return; }
-      var offX=ir.left-wr.left, offY=ir.top-wr.top;
       cvs.width=Math.round(ir.width); cvs.height=Math.round(ir.height);
       cvs.style.width=ir.width+'px'; cvs.style.height=ir.height+'px';
-      cvs.style.left=offX+'px'; cvs.style.top=offY+'px';
+      cvs.style.left=(ir.left-wr.left)+'px'; cvs.style.top=(ir.top-wr.top)+'px';
       redraw();
     }
 
+    // ── handles en las 4 esquinas ──
+    function getHandles(rc){
+      return [
+        {x:rc.x,      y:rc.y,      idx:0},
+        {x:rc.x+rc.w, y:rc.y,      idx:1},
+        {x:rc.x+rc.w, y:rc.y+rc.h, idx:2},
+        {x:rc.x,      y:rc.y+rc.h, idx:3}
+      ];
+    }
+    function hitHandle(rc,px,py){
+      var hs=getHandles(rc);
+      for(var i=0;i<hs.length;i++){
+        var dx=px-hs[i].x, dy=py-hs[i].y;
+        if(Math.sqrt(dx*dx+dy*dy)<=HANDLE_R+4) return hs[i].idx;
+      }
+      return -1;
+    }
+    function hitRect(px,py){
+      for(var i=rects.length-1;i>=0;i--){
+        var rc=rects[i];
+        if(px>=rc.x&&px<=rc.x+rc.w&&py>=rc.y&&py<=rc.y+rc.h) return i;
+      }
+      return -1;
+    }
+
+    // ── dibuja todo ──
     function redraw(){
       var ctx=cvs.getContext('2d');
       ctx.clearRect(0,0,cvs.width,cvs.height);
       rects.forEach(function(rc,ri){
+        var isSel=(mode==='select'&&ri===selectedIdx);
         ctx.save();
-        ctx.strokeStyle='#ff3333'; ctx.lineWidth=2.5; ctx.setLineDash([8,4]);
+        ctx.strokeStyle = isSel ? '#29b6f6' : '#ff3333';
+        ctx.lineWidth   = isSel ? 3 : 2.5;
+        ctx.setLineDash(isSel ? [] : [8,4]);
         ctx.strokeRect(rc.x,rc.y,rc.w,rc.h);
-        ctx.fillStyle='rgba(198,40,40,0.10)'; ctx.fillRect(rc.x,rc.y,rc.w,rc.h);
+        ctx.fillStyle = isSel ? 'rgba(41,182,246,0.10)' : 'rgba(198,40,40,0.10)';
+        ctx.fillRect(rc.x,rc.y,rc.w,rc.h);
         ctx.setLineDash([]);
-        var lbl='\u26a0 '+labelBase+(rects.length>1?' #'+(ri+1):'');
+        // etiqueta
+        var lbl='\u26a0 '+(rc.label||(labelBase+(rects.length>1?' #'+(ri+1):'')));
         ctx.font='bold 10px Arial';
-        var lw=ctx.measureText(lbl).width+10;
-        var lx=rc.x, ly=rc.y-20<0?rc.y+2:rc.y-20;
-        ctx.fillStyle='rgba(198,40,40,0.88)';
+        var lw=ctx.measureText(lbl).width+10, lx=rc.x, ly=rc.y-20<0?rc.y+2:rc.y-20;
+        ctx.fillStyle = isSel ? 'rgba(21,101,192,0.9)' : 'rgba(198,40,40,0.88)';
         ctx.beginPath();
-        if(ctx.roundRect){ ctx.roundRect(lx,ly,lw,18,3); } else { ctx.rect(lx,ly,lw,18); }
+        if(ctx.roundRect){ctx.roundRect(lx,ly,lw,18,3);}else{ctx.rect(lx,ly,lw,18);}
         ctx.fill();
         ctx.fillStyle='#fff'; ctx.fillText(lbl,lx+5,ly+13);
+        // handles resize
+        if(isSel){
+          getHandles(rc).forEach(function(h){
+            ctx.beginPath(); ctx.arc(h.x,h.y,HANDLE_R,0,Math.PI*2);
+            ctx.fillStyle='rgba(41,182,246,0.9)'; ctx.fill();
+            ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+          });
+        }
         ctx.restore();
       });
+      // rect en curso
       if(drawing){
         ctx.save();
         ctx.strokeStyle='rgba(255,50,50,0.9)'; ctx.lineWidth=2; ctx.setLineDash([7,4]);
@@ -4103,24 +4276,179 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     }
 
-    function getXY(e){
-      var r=cvs.getBoundingClientRect(), src=(e.touches?e.touches[0]:e);
-      return {x:src.clientX-r.left, y:src.clientY-r.top};
+    // ── menú contextual ──
+    function showCtxMenu(px,py){
+      var wr=wrap.getBoundingClientRect(), cr=cvs.getBoundingClientRect();
+      var ax=(cr.left-wr.left)+px, ay=(cr.top-wr.top)+py;
+      ctxMenu.style.left=Math.min(ax, wrap.offsetWidth-165)+'px';
+      ctxMenu.style.top =Math.min(ay+10, wrap.offsetHeight-150)+'px';
+      ctxMenu.style.display='block';
     }
-    function onDown(e){ e.preventDefault(); var p=getXY(e); startX=p.x; startY=p.y; curX=p.x; curY=p.y; drawing=true; }
-    function onMove(e){ if(!drawing)return; e.preventDefault(); var p=getXY(e); curX=p.x; curY=p.y; redraw(); }
-    function onUp(e){
-      if(!drawing)return; e.preventDefault();
-      var p=getXY(e); curX=p.x; curY=p.y; drawing=false;
-      if(Math.abs(curX-startX)>8&&Math.abs(curY-startY)>8)
-        rects.push({x:Math.min(startX,curX),y:Math.min(startY,curY),w:Math.abs(curX-startX),h:Math.abs(curY-startY)});
-      redraw();
-    }
-    cvs.addEventListener('mousedown',onDown); cvs.addEventListener('mousemove',onMove); cvs.addEventListener('mouseup',onUp);
-    cvs.addEventListener('touchstart',onDown,{passive:false}); cvs.addEventListener('touchmove',onMove,{passive:false}); cvs.addEventListener('touchend',onUp,{passive:false});
+    function hideCtxMenu(){ ctxMenu.style.display='none'; }
 
-    btnUndo.onclick  = function(){ rects.pop(); redraw(); };
-    btnClear.onclick = function(){ rects=[]; redraw(); };
+    function deleteSelected(){
+      if(selectedIdx<0) return;
+      rects.splice(selectedIdx,1);
+      selectedIdx=-1; dragPhase=null;
+      hideCtxMenu(); redraw(); updateInstr();
+    }
+
+    function editLabel(){
+      if(selectedIdx<0) return;
+      hideCtxMenu();
+      var rc=rects[selectedIdx];
+      var cur=rc.label||(labelBase+(rects.length>1?' #'+(selectedIdx+1):''));
+      var dlg=document.createElement('div');
+      dlg.style.cssText='position:absolute;inset:0;z-index:30;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+      var card=document.createElement('div');
+      card.style.cssText='background:#1e1e1e;border-radius:12px;padding:16px;width:100%;max-width:320px;';
+      var ttl=document.createElement('div');
+      ttl.style.cssText='color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;margin-bottom:10px;';
+      ttl.innerText='Editar etiqueta de la señal';
+      var inp=document.createElement('input');
+      inp.type='text'; inp.value=cur;
+      inp.style.cssText='width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;font-family:Montserrat,sans-serif;font-size:13px;box-sizing:border-box;outline:none;margin-bottom:10px;';
+      var bRow=document.createElement('div'); bRow.style.cssText='display:flex;gap:8px;';
+      var bOk=document.createElement('button'); bOk.innerText='Guardar';
+      bOk.style.cssText='flex:2;padding:9px;border-radius:8px;border:none;background:linear-gradient(135deg,#c62828,#a31515);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;min-height:40px;';
+      var bCx=document.createElement('button'); bCx.innerText='Cancelar';
+      bCx.style.cssText='flex:1;padding:9px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.6);font-family:Montserrat,sans-serif;font-size:12px;cursor:pointer;min-height:40px;';
+      bOk.onclick=function(){ rc.label=inp.value.trim(); wrap.removeChild(dlg); redraw(); };
+      bCx.onclick=function(){ wrap.removeChild(dlg); };
+      [bOk,bCx].forEach(function(b){ bRow.appendChild(b); });
+      card.appendChild(ttl); card.appendChild(inp); card.appendChild(bRow);
+      dlg.appendChild(card); wrap.appendChild(dlg);
+      setTimeout(function(){ inp.focus(); inp.select(); },80);
+    }
+
+    // ── modo UI ──
+    function setMode(m){
+      mode=m; selectedIdx=-1; dragPhase=null; drawing=false;
+      btnModeDraw.style.background    = m==='draw'   ? 'rgba(198,40,40,0.75)'  : 'rgba(255,255,255,0.07)';
+      btnModeDraw.style.borderColor   = m==='draw'   ? '#c62828' : 'rgba(255,255,255,0.2)';
+      btnModeSelect.style.background  = m==='select' ? 'rgba(21,101,192,0.75)' : 'rgba(255,255,255,0.07)';
+      btnModeSelect.style.borderColor = m==='select' ? '#1565c0' : 'rgba(255,255,255,0.2)';
+      cvs.style.cursor = m==='draw' ? 'crosshair' : 'default';
+      hideCtxMenu(); redraw(); updateInstr();
+    }
+    function updateInstr(){
+      if(mode==='draw'){
+        instrEl.innerText='✏️ Desliza 1 dedo para señalar · Cambia a ☝️ para editar señales';
+      } else {
+        instrEl.innerText = selectedIdx>=0
+          ? '☝️ Arrastra para mover · Esquinas azules para redimensionar · 2º toque = menú'
+          : '☝️ Toca una señal para seleccionarla';
+      }
+    }
+
+    // ── coordenadas canvas ──
+    function getXY(e){
+      var r=cvs.getBoundingClientRect(), s=(e.touches?e.touches[0]:e);
+      return {x:s.clientX-r.left, y:s.clientY-r.top};
+    }
+
+    // ── eventos pointer ──
+    function onDown(e){
+      if(e.touches&&e.touches.length>1) return;
+      e.preventDefault();
+      var p=getXY(e);
+      pointerDownX=p.x; pointerDownY=p.y; pointerMoved=false;
+      hideCtxMenu();
+
+      if(mode==='draw'){
+        startX=p.x; startY=p.y; curX=p.x; curY=p.y; drawing=true;
+      } else {
+        // 1) handle de resize del seleccionado
+        if(selectedIdx>=0){
+          var hIdx=hitHandle(rects[selectedIdx],p.x,p.y);
+          if(hIdx>=0){ dragPhase='resize'; dragHandleIdx=hIdx; return; }
+        }
+        // 2) hit en cualquier rect — seleccionar E iniciar move inmediatamente
+        var hi=hitRect(p.x,p.y);
+        if(hi>=0){
+          selectedIdx=hi;
+          dragPhase='move';
+          dragOffX=p.x-rects[hi].x;
+          dragOffY=p.y-rects[hi].y;
+          redraw(); updateInstr();
+          return;
+        }
+        // 3) tap en vacío → deseleccionar
+        selectedIdx=-1; dragPhase=null;
+        redraw(); updateInstr();
+      }
+    }
+
+    function onMove(e){
+      if(e.touches&&e.touches.length>1) return;
+      e.preventDefault();
+      var p=getXY(e);
+      var dx=p.x-pointerDownX, dy=p.y-pointerDownY;
+      if(Math.sqrt(dx*dx+dy*dy)>6) pointerMoved=true;
+
+      if(mode==='draw'){
+        if(!drawing) return;
+        curX=p.x; curY=p.y; redraw();
+      } else {
+        if(!dragPhase) return;
+        var rc=rects[selectedIdx];
+        if(dragPhase==='move'){
+          rc.x=p.x-dragOffX; rc.y=p.y-dragOffY;
+        } else if(dragPhase==='resize'){
+          // guardar x2/y2 fijos opuestos para no invertir el rect
+          var x2=rc.x+rc.w, y2=rc.y+rc.h;
+          if(dragHandleIdx===0){      rc.x=Math.min(p.x,x2-8); rc.y=Math.min(p.y,y2-8); rc.w=x2-rc.x; rc.h=y2-rc.y; }
+          else if(dragHandleIdx===1){ rc.y=Math.min(p.y,y2-8); rc.w=Math.max(8,p.x-rc.x); rc.h=y2-rc.y; }
+          else if(dragHandleIdx===2){ rc.w=Math.max(8,p.x-rc.x); rc.h=Math.max(8,p.y-rc.y); }
+          else if(dragHandleIdx===3){ var ox=rc.x; rc.x=Math.min(p.x,ox+rc.w-8); rc.w=(ox+rc.w)-rc.x; rc.h=Math.max(8,p.y-rc.y); }
+        }
+        redraw();
+      }
+    }
+
+    function onUp(e){
+      if(e.touches&&e.touches.length>1) return;
+      e.preventDefault();
+
+      if(mode==='draw'){
+        if(!drawing) return;
+        drawing=false;
+        var p=getXY(e); curX=p.x; curY=p.y;
+        if(Math.abs(curX-startX)>8&&Math.abs(curY-startY)>8){
+          rects.push({
+            x:Math.min(startX,curX), y:Math.min(startY,curY),
+            w:Math.abs(curX-startX), h:Math.abs(curY-startY),
+            label:''
+          });
+        }
+        redraw();
+      } else {
+        var wasDragging = (dragPhase && pointerMoved);
+        dragPhase=null;
+        if(wasDragging){ redraw(); return; }
+        // tap corto (sin movimiento): mostrar menú si ya estaba seleccionado
+        if(!pointerMoved && selectedIdx>=0){
+          var p=getXY(e);
+          if(hitRect(p.x,p.y)===selectedIdx){
+            showCtxMenu(p.x,p.y);
+          }
+        }
+        redraw(); updateInstr();
+      }
+    }
+
+    cvs.addEventListener('mousedown', onDown);
+    cvs.addEventListener('mousemove', onMove);
+    cvs.addEventListener('mouseup',   onUp);
+    cvs.addEventListener('touchstart',onDown,{passive:false});
+    cvs.addEventListener('touchmove', onMove,{passive:false});
+    cvs.addEventListener('touchend',  onUp,  {passive:false});
+
+    // Bloquear scroll del body mientras se dibuja en el wrap
+    wrap.addEventListener('touchmove', function(e){ e.preventDefault(); },{passive:false});
+
+    btnUndo.onclick  = function(){ if(rects.length){ rects.pop(); selectedIdx=-1; redraw(); } };
+    btnClear.onclick = function(){ rects=[]; selectedIdx=-1; dragPhase=null; hideCtxMenu(); redraw(); };
     btnCancel.onclick= function(){ window.removeEventListener('resize',onResize); document.body.removeChild(overlay); };
 
     function onResize(){ setTimeout(syncCvs,50); }
@@ -4128,10 +4456,15 @@ document.addEventListener("DOMContentLoaded", function() {
 
     btnSave.onclick = function(){
       window.removeEventListener('resize',onResize);
-      if(rects.length===0){ document.body.removeChild(overlay); onSave&&onSave(src); return; }
+      // Si no hay rects: devolver foto original (sin anotación) y rects vacíos
+      if(rects.length===0){
+        document.body.removeChild(overlay);
+        // Usar src original (no la anotada) cuando no hay señales
+        onSave&&onSave(src,[]);
+        return;
+      }
       var baseImg=new Image();
-      // NO establecer crossOrigin para dataURLs — causa falla en iOS Safari (canvas tainted)
-      if(src.indexOf('data:') !== 0) baseImg.crossOrigin='anonymous';
+      if(src.indexOf('data:')!==0) baseImg.crossOrigin='anonymous';
       baseImg.onload=function(){
         var fc=document.createElement('canvas');
         fc.width=baseImg.width; fc.height=baseImg.height;
@@ -4148,14 +4481,13 @@ document.addEventListener("DOMContentLoaded", function() {
           fctx.fillStyle='rgba(198,40,40,0.10)'; fctx.fillRect(rx,ry,rw,rh);
           fctx.setLineDash([]);
           var fsize=Math.max(14,baseImg.width/60);
-          var lbl='\u26a0 '+labelBase+(rects.length>1?' #'+(ri+1):'');
+          var lbl='\u26a0 '+(rc.label||(labelBase+(rects.length>1?' #'+(ri+1):'')));
           fctx.font='bold '+fsize+'px Arial';
-          var lblW=fctx.measureText(lbl).width+fsize;
-          var lblH=fsize*1.55;
+          var lblW=fctx.measureText(lbl).width+fsize, lblH=fsize*1.55;
           var lx=rx, ly=ry-lblH<0?ry+2:ry-lblH;
           fctx.fillStyle='rgba(198,40,40,0.88)';
           fctx.beginPath();
-          if(fctx.roundRect){ fctx.roundRect(lx,ly,lblW,lblH,4); } else { fctx.rect(lx,ly,lblW,lblH); }
+          if(fctx.roundRect){fctx.roundRect(lx,ly,lblW,lblH,4);}else{fctx.rect(lx,ly,lblW,lblH);}
           fctx.fill();
           fctx.fillStyle='#fff'; fctx.fillText(lbl,lx+fsize*0.3,ly+fsize*1.1);
           fctx.restore();
@@ -4163,13 +4495,14 @@ document.addEventListener("DOMContentLoaded", function() {
         var annotated=fc.toDataURL('image/jpeg',0.92);
         fc.width=1; fc.height=1;
         document.body.removeChild(overlay);
-        onSave&&onSave(annotated);
+        onSave&&onSave(annotated, rects);
       };
       baseImg.src=src;
     };
 
-    // Init con delay para móvil
-    if(img.complete && img.naturalWidth>0 && img.offsetWidth>0){
+    // Init — si hay rects previos arrancar en modo select para editar directamente
+    setMode(initialRects && initialRects.length>0 ? 'select' : 'draw');
+    if(img.complete&&img.naturalWidth>0&&img.offsetWidth>0){
       requestAnimationFrame(function(){ setTimeout(syncCvs,60); });
     } else {
       img.onload=function(){ requestAnimationFrame(function(){ setTimeout(syncCvs,60); }); };
@@ -4181,14 +4514,57 @@ document.addEventListener("DOMContentLoaded", function() {
     var r=registros[rIdx];
     var fotos=r.fotos||(r.foto?[r.foto]:[]);
     if(!fotos[fIdx]) return;
-    // Guardar foto original para poder eliminar la señalización después
     if(!r._fotosOriginales) r._fotosOriginales={};
-    var label='Obs. '+(rIdx+1);
-    _anotarFotoGeneral(fotos[fIdx], function(annotated){
-      if(!r._fotosOriginales[fIdx]) r._fotosOriginales[fIdx]=fotos[fIdx]; // guardar original 1a vez
-      r.fotos[fIdx]=annotated;
+    if(!r._fotosRects) r._fotosRects={};
+
+    var tieneOriginal = !!r._fotosOriginales[fIdx];
+    var tieneRects    = r._fotosRects[fIdx] && r._fotosRects[fIdx].length > 0;
+    var label = 'Obs. '+(rIdx+1);
+
+    // CASO A: tiene original Y rects → edición completa con rects visibles ✅
+    if(tieneOriginal && tieneRects){
+      var srcA = r._fotosOriginales[fIdx];
+      var rectsA = JSON.parse(JSON.stringify(r._fotosRects[fIdx]));
+      _anotarFotoGeneral(srcA, function(annotated, rectsFinales){
+        r._fotosRects[fIdx] = rectsFinales || [];
+        r.fotos[fIdx] = annotated;
+        renderCarrusel();
+      }, label, rectsA);
+      return;
+    }
+
+    // CASO B: tiene original pero SIN rects (cargó de ZIP viejo o rects no se guardaron)
+    // Mostrar foto ANOTADA actual para que el usuario vea lo que ya señaló,
+    // y pueda redibujar señales sobre ella. Al guardar, la nueva anotación reemplaza.
+    if(tieneOriginal && !tieneRects){
+      // Usamos la foto actual (anotada) como base visual para que el usuario
+      // pueda trazar nuevas señales sobre las ya existentes visualmente.
+      // Si el usuario guarda, guardamos la foto anotada actual como nueva "original"
+      // para que en próximas ediciones tengamos referencia limpia.
+      var srcB = fotos[fIdx]; // foto ya anotada (visible al usuario)
+      _anotarFotoGeneral(srcB, function(annotated, rectsFinales){
+        // Nueva sesión: esta foto anotada ES ahora la nueva "original limpia"
+        // en el sentido de que puede volver a anotar sobre ella.
+        // Solo actualizar si el usuario realmente dibujó algo nuevo.
+        if(rectsFinales && rectsFinales.length > 0){
+          // Guardar la foto pre-edición como nueva base para re-edición futura
+          if(!r._fotosOriginales[fIdx]) r._fotosOriginales[fIdx] = srcB;
+          r._fotosRects[fIdx] = rectsFinales;
+          r.fotos[fIdx] = annotated;
+        }
+        renderCarrusel();
+      }, label, []);
+      return;
+    }
+
+    // CASO C: sin original → primera vez señalando esta foto
+    var srcC = fotos[fIdx];
+    _anotarFotoGeneral(srcC, function(annotated, rectsFinales){
+      if(!r._fotosOriginales[fIdx]) r._fotosOriginales[fIdx] = srcC;
+      r._fotosRects[fIdx] = rectsFinales || [];
+      r.fotos[fIdx] = annotated;
       renderCarrusel();
-    }, label);
+    }, label, []);
   };
 
   // Eliminar señalización — restaurar foto original
@@ -4200,7 +4576,372 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     renderCarrusel();
   };
-  // Helper: convierte "3/6/2026, 4:25:35 p. m." → "2026-06-03T16:25" para input datetime-local
+  // ══════════════════════════════════════════════════════
+  // GALERÍA HOLOGRÁFICA 3D — AR Floating Carousel v2
+  // ══════════════════════════════════════════════════════
+  (function(){
+
+    function _todasLasFotos(){
+      var items=[];
+      registros.forEach(function(r,ri){
+        var fotos=r.fotos||(r.foto?[r.foto]:[]);
+        fotos.forEach(function(f,fi){
+          items.push({src:f, label:'Obs.'+(ri+1),
+            sub:(r.disciplina||'')+(r.lugar?' – '+r.lugar:''),
+            obsIdx:ri, fotoIdx:fi});
+        });
+      });
+      (fotosAvanceObra||[]).forEach(function(f,i){
+        items.push({src:f, label:'Avance', sub:'Foto '+(i+1), obsIdx:-1, fotoIdx:i});
+      });
+      return items;
+    }
+
+    window._abrirGaleria = function(rIdx, startFoto){
+      var r=registros[rIdx]; if(!r) return;
+      var fotos=r.fotos||(r.foto?[r.foto]:[]);
+      if(!fotos.length){ alert('Esta observación no tiene fotos.'); return; }
+      var items=fotos.map(function(f,i){
+        return {src:f, label:'Obs.'+(rIdx+1),
+          sub:(r.disciplina||'')+(r.lugar?' – '+r.lugar:''),
+          obsIdx:rIdx, fotoIdx:i};
+      });
+      _mostrarGaleria3D(items, startFoto||0, true);
+    };
+
+    window._abrirGaleriaGlobal = function(){
+      var items=_todasLasFotos();
+      if(!items.length){ alert('No hay fotos para mostrar.'); return; }
+      _mostrarGaleria3D(items, 0, false);
+    };
+
+    // ─────────────────────────────────────────────────────
+    //  MOTOR PRINCIPAL — vista tipo "cover flow" adaptativa
+    // ─────────────────────────────────────────────────────
+    function _mostrarGaleria3D(items, startIdx, canSenal){
+      var N=items.length, cur=((startIdx||0)+N)%N;
+      var autoTimer=null, touchX0=0, isDragging=false;
+
+      /* overlay fondo */
+      var ov=document.createElement('div');
+      ov.style.cssText='position:fixed;inset:0;z-index:100000;'+
+        'background:radial-gradient(ellipse at 50% 55%,#07082e 0%,#00000f 65%);'+
+        'overflow:hidden;display:flex;flex-direction:column;align-items:center;';
+      document.body.appendChild(ov);
+
+      /* estrellas */
+      var scvs=document.createElement('canvas');
+      scvs.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+      ov.appendChild(scvs);
+      (function(){
+        var W=window.innerWidth,H=window.innerHeight;
+        scvs.width=W; scvs.height=H;
+        var sc=scvs.getContext('2d');
+        for(var i=0;i<220;i++){
+          sc.beginPath(); sc.arc(Math.random()*W,Math.random()*H,Math.random()*1.4,0,6.28);
+          sc.fillStyle='rgba(255,255,255,'+(0.15+Math.random()*0.65)+')'; sc.fill();
+        }
+      })();
+
+      /* título */
+      var hdr=document.createElement('div');
+      hdr.style.cssText='position:relative;z-index:2;margin-top:14px;text-align:center;'+
+        'color:rgba(150,200,255,0.9);font-family:Montserrat,sans-serif;font-weight:700;'+
+        'font-size:13px;letter-spacing:1.5px;text-shadow:0 0 14px rgba(80,160,255,0.9);';
+      hdr.innerText='✦  GALERÍA DE FOTOS  ✦';
+      ov.appendChild(hdr);
+
+      /* subtítulo contador */
+      var sub=document.createElement('div');
+      sub.style.cssText='position:relative;z-index:2;color:rgba(120,170,255,0.65);'+
+        'font-family:Montserrat,sans-serif;font-size:11px;margin-top:4px;text-align:center;';
+      ov.appendChild(sub);
+
+      /* zona carrusel — ocupa el espacio central */
+      var stage=document.createElement('div');
+      stage.style.cssText='position:relative;z-index:2;flex:1;width:100%;'+
+        'display:flex;align-items:center;justify-content:center;overflow:hidden;';
+      ov.appendChild(stage);
+
+      /* anillo glow piso */
+      var glow=document.createElement('div');
+      glow.style.cssText='position:absolute;bottom:5%;left:50%;transform:translateX(-50%);'+
+        'width:70%;max-width:360px;height:22px;border-radius:50%;'+
+        'background:radial-gradient(ellipse,rgba(80,140,255,0.3) 0%,transparent 70%);'+
+        'filter:blur(10px);pointer-events:none;';
+      stage.appendChild(glow);
+
+      /* ── tarjetas ── */
+      var CW=Math.min(window.innerWidth*0.55, 220);  // ancho tarjeta adaptativo
+      var CH=Math.round(CW*1.35);                     // alto tarjeta
+
+      var cards=[];
+      items.forEach(function(item,i){
+        var c=document.createElement('div');
+        c.style.cssText='position:absolute;border-radius:14px;overflow:hidden;cursor:pointer;'+
+          'will-change:transform,opacity;transition:transform 0.45s cubic-bezier(.25,.46,.45,.94),'+
+          'opacity 0.45s,box-shadow 0.45s,filter 0.45s;'+
+          'width:'+CW+'px;height:'+CH+'px;'+
+          /* Punto de origen = centro del stage */
+          'left:50%;top:50%;'+
+          'box-shadow:0 0 0 1.5px rgba(100,160,255,0.18);';
+
+        var img2=document.createElement('img');
+        img2.src=item.src;
+        img2.style.cssText='width:100%;height:'+(CH-52)+'px;object-fit:cover;display:block;';
+        img2.loading='lazy';
+        c.appendChild(img2);
+
+        var inf=document.createElement('div');
+        inf.style.cssText='height:52px;background:linear-gradient(180deg,rgba(8,8,35,0.93),rgba(4,4,20,0.98));'+
+          'padding:6px 10px;box-sizing:border-box;';
+        inf.innerHTML='<div style="color:#90caf9;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;">'+item.label+'</div>'+
+          '<div style="color:rgba(255,255,255,.5);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">'+item.sub+'</div>';
+        c.appendChild(inf);
+
+        /* glow holo borde */
+        var bd=document.createElement('div');
+        bd.style.cssText='position:absolute;inset:0;border-radius:14px;pointer-events:none;'+
+          'border:1.5px solid rgba(100,170,255,0.2);'+
+          'box-shadow:inset 0 0 16px rgba(70,130,255,0.08);';
+        c.appendChild(bd);
+
+        (function(idx){
+          c.addEventListener('click',function(){
+            if(idx===cur){ _abrirZoom(idx); } else { stopAuto(); goTo(idx); }
+          });
+        })(i);
+        stage.appendChild(c);
+        cards.push(c);
+      });
+
+      /* ── layout engine ── */
+      function layout(){
+        var W=stage.offsetWidth, H=stage.offsetHeight;
+        /* Las tarjetas parten de left:50%, top:50% (via CSS inicial)
+           El transform las desplaza desde ese centro exacto */
+        var spread= Math.min(W*0.30, CW*0.85);
+        cards.forEach(function(c,i){
+          var diff=i-cur;
+          if(diff> N/2) diff-=N;
+          if(diff<-N/2) diff+=N;
+          var absD=Math.abs(diff);
+          if(absD>3){ c.style.opacity='0'; c.style.pointerEvents='none'; return; }
+          c.style.pointerEvents='auto';
+          /* tx: desde el centro exacto del stage, la tarjeta central queda en 0 */
+          var tx = diff * spread;
+          var ty = absD * absD * 6;
+          var sc2 = 1 - absD * 0.15;
+          var rot = diff * -9;
+          var op  = absD===0?1 : absD===1?0.70 : absD===2?0.40 : 0.18;
+          var z   = 10 - absD*2;
+          /* Centrado perfecto: translateX(-50%,-50%) lleva al centro, luego tx/ty */
+          c.style.transform='translateX(calc(-50% + '+tx+'px)) translateY(calc(-50% + '+ty+'px)) scale('+sc2+') rotateY('+rot+'deg)';
+          c.style.opacity=op;
+          c.style.zIndex=z;
+          c.style.filter=absD===0?'brightness(1.05) drop-shadow(0 0 24px rgba(80,160,255,.7))':'brightness(0.48) saturate(0.45)';
+          c.style.boxShadow=absD===0?'0 0 0 2px rgba(120,190,255,.5),0 10px 44px rgba(40,100,255,.4)':'0 0 0 1px rgba(100,160,255,.08)';
+        });
+      }
+
+      /* ── actualiza estado ── */
+      function goTo(idx){
+        var prev=cur;
+        cur=((idx%N)+N)%N;
+        sub.innerText=(cur+1)+' / '+N+'  ·  '+items[cur].label+'  ·  '+items[cur].sub;
+        /* dots */
+        var ds=dotsWrap.querySelectorAll('span');
+        ds.forEach(function(d,i){
+          d.style.width= i===cur?'18px':'6px';
+          d.style.borderRadius= i===cur?'4px':'50%';
+          d.style.background= i===cur?'rgba(140,200,255,.95)':'rgba(120,170,255,.25)';
+        });
+        layout();
+        if(btnSenal){
+          btnSenal.onclick=function(){
+            stopAuto(); document.body.removeChild(ov);
+            window._anotarFoto(items[cur].obsIdx, items[cur].fotoIdx);
+          };
+        }
+      }
+
+      /* ── zoom overlay al tocar la foto activa ── */
+      function _abrirZoom(itemIdx){
+        var item=items[itemIdx];
+        var zov=document.createElement('div');
+        zov.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,0.94);'+
+          'display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;'+
+          'box-sizing:border-box;animation:_zfIn .22s ease;';
+        // Animación
+        if(!document.getElementById('_zfStyle')){
+          var st=document.createElement('style'); st.id='_zfStyle';
+          st.textContent='@keyframes _zfIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}';
+          document.head.appendChild(st);
+        }
+        // Info bar
+        var zInfo=document.createElement('div');
+        zInfo.style.cssText='color:rgba(150,210,255,.9);font-family:Montserrat,sans-serif;font-weight:700;'+
+          'font-size:13px;margin-bottom:8px;text-align:center;letter-spacing:.5px;max-width:90%;';
+        zInfo.innerText=item.label+'  ·  '+item.sub;
+        zov.appendChild(zInfo);
+        // Imagen
+        var zImg=document.createElement('img');
+        zImg.src=item.src;
+        zImg.style.cssText='max-width:100%;max-height:calc(100vh - 120px);object-fit:contain;'+
+          'border-radius:10px;display:block;box-shadow:0 0 40px rgba(60,140,255,.4);';
+        zov.appendChild(zImg);
+        // Botón cerrar
+        var zClose=document.createElement('button');
+        zClose.innerHTML='✕ Cerrar zoom';
+        zClose.style.cssText='margin-top:10px;padding:10px 24px;border-radius:9px;border:1.5px solid rgba(255,255,255,.2);'+
+          'background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);font-family:Montserrat,sans-serif;'+
+          'font-weight:700;font-size:12px;cursor:pointer;min-height:44px;';
+        zClose.onclick=function(){ document.body.removeChild(zov); };
+        zov.appendChild(zClose);
+        // Tap fuera cierra
+        zov.addEventListener('click',function(e){ if(e.target===zov) document.body.removeChild(zov); });
+        document.body.appendChild(zov);
+      }
+
+      /* ── puntos ── */
+      var dotsWrap=document.createElement('div');
+      dotsWrap.style.cssText='position:relative;z-index:2;display:flex;justify-content:center;'+
+        'gap:5px;padding:6px 0;flex-wrap:wrap;max-width:90%;margin:0 auto;';
+      ov.appendChild(dotsWrap);
+      /* max 30 puntos visibles */
+      var dotCount=Math.min(N,30);
+      for(var i=0;i<dotCount;i++){
+        var d=document.createElement('span');
+        d.style.cssText='width:6px;height:6px;border-radius:50%;background:rgba(120,170,255,.25);'+
+          'display:inline-block;transition:all .3s;flex-shrink:0;';
+        dotsWrap.appendChild(d);
+      }
+
+      /* ── barra botones ── */
+      var bar=document.createElement('div');
+      bar.style.cssText='position:relative;z-index:2;display:flex;gap:8px;padding:8px 14px 14px;'+
+        'width:100%;box-sizing:border-box;max-width:480px;';
+      ov.appendChild(bar);
+
+      var btnSenal=null;
+      if(canSenal){
+        btnSenal=document.createElement('button');
+        btnSenal.innerHTML='✏️ Señalar';
+        btnSenal.style.cssText='flex:1;padding:11px 6px;border-radius:9px;'+
+          'border:1.5px dashed rgba(198,40,40,.7);background:rgba(198,40,40,.12);'+
+          'color:#ff8a80;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;'+
+          'cursor:pointer;min-height:46px;';
+        bar.appendChild(btnSenal);
+      }
+
+      var btnPrev=document.createElement('button');
+      btnPrev.innerHTML='&#9664;';
+      btnPrev.style.cssText='width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(120,160,255,.4);'+
+        'background:rgba(80,120,255,.15);color:#a0c4ff;font-size:18px;cursor:pointer;flex-shrink:0;';
+      bar.appendChild(btnPrev);
+
+      var btnNext=document.createElement('button');
+      btnNext.innerHTML='&#9654;';
+      btnNext.style.cssText=btnPrev.style.cssText;
+      bar.appendChild(btnNext);
+
+      var btnClose=document.createElement('button');
+      btnClose.innerHTML='✕ Cerrar';
+      btnClose.style.cssText='flex:1;padding:11px 6px;border-radius:9px;'+
+        'border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);'+
+        'color:rgba(255,255,255,.5);font-family:Montserrat,sans-serif;font-weight:600;'+
+        'font-size:12px;cursor:pointer;min-height:46px;';
+      bar.appendChild(btnClose);
+
+      function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} }
+      btnPrev.onclick=function(){ stopAuto(); goTo(cur-1); };
+      btnNext.onclick=function(){ stopAuto(); goTo(cur+1); };
+      btnClose.onclick=function(){ stopAuto(); document.body.removeChild(ov); };
+
+      /* teclado */
+      function onKey(e){
+        if(e.key==='ArrowLeft'){ stopAuto(); goTo(cur-1); }
+        else if(e.key==='ArrowRight'){ stopAuto(); goTo(cur+1); }
+        else if(e.key==='Escape'){ stopAuto(); document.body.removeChild(ov); }
+      }
+      document.addEventListener('keydown',onKey);
+      ov.addEventListener('remove',function(){ document.removeEventListener('keydown',onKey); });
+
+      /* touch/drag */
+      stage.addEventListener('touchstart',function(e){ if(e.touches.length===1){isDragging=true;touchX0=e.touches[0].clientX;stopAuto();}},{passive:true});
+      stage.addEventListener('touchend',function(e){
+        if(!isDragging) return; isDragging=false;
+        var dx=e.changedTouches[0].clientX-touchX0;
+        if(Math.abs(dx)>35) goTo(dx<0?cur+1:cur-1);
+      });
+      stage.addEventListener('mousedown',function(e){ isDragging=true; touchX0=e.clientX; stopAuto(); });
+      stage.addEventListener('mouseup',function(e){
+        if(!isDragging) return; isDragging=false;
+        var dx=e.clientX-touchX0;
+        if(Math.abs(dx)>35) goTo(dx<0?cur+1:cur-1);
+      });
+
+      /* autorotación */
+      function startAuto(){ if(N>1) autoTimer=setInterval(function(){ goTo(cur+1); },3800); }
+
+      /* init */
+      requestAnimationFrame(function(){
+        layout();
+        goTo(cur);
+        setTimeout(startAuto,2200);
+      });
+
+      /* reajuste en resize */
+      window.addEventListener('resize',function(){ layout(); });
+    }
+
+  })();
+
+  // ══════════════════════════════════════════════════
+  // PDF SOPORTES — manejadores de carga y ZIP
+  // ══════════════════════════════════════════════════
+  (function(){
+    // Estado global de los PDFs cargados
+    window._pdfInformeData = null;   // {nombre, bytes (Uint8Array)}
+    window._pdfSigaData    = null;
+
+    function bindPdfInput(inputId, nombreId, checkId, key){
+      var inp = document.getElementById(inputId);
+      if(!inp) return;
+      inp.addEventListener('change', function(){
+        var file = this.files[0];
+        if(!file) return;
+        if(file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')){
+          alert('⚠️ Solo se aceptan archivos PDF.'); this.value=''; return;
+        }
+        var reader = new FileReader();
+        reader.onload = function(e){
+          var arr = new Uint8Array(e.target.result);
+          if(key==='informe') window._pdfInformeData = {nombre:file.name, bytes:arr, size:file.size};
+          else                window._pdfSigaData    = {nombre:file.name, bytes:arr, size:file.size};
+          // Actualizar UI
+          var nm=document.getElementById(nombreId);
+          if(nm) nm.innerText = file.name + '  (' + (file.size/1024).toFixed(0) + ' KB)';
+          var ck=document.getElementById(checkId);
+          if(ck) ck.style.display='inline';
+          var zone=document.getElementById(inputId.replace('File','Zone'));
+          if(zone){ zone.style.borderColor='rgba(46,125,50,0.6)'; zone.style.background='#f0fff4'; }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    // Esperar a que el DOM esté listo
+    document.addEventListener('DOMContentLoaded', function(){
+      bindPdfInput('pdfInformeFile','pdfInformeNombre','pdfInformeCheck','informe');
+      bindPdfInput('pdfSigaFile',   'pdfSigaNombre',   'pdfSigaCheck',  'siga');
+    });
+    // También bind inmediato por si el DOM ya cargó
+    bindPdfInput('pdfInformeFile','pdfInformeNombre','pdfInformeCheck','informe');
+    bindPdfInput('pdfSigaFile',   'pdfSigaNombre',   'pdfSigaCheck',  'siga');
+  })();
+
+    // Helper: convierte "3/6/2026, 4:25:35 p. m." → "2026-06-03T16:25" para input datetime-local
   window._fechaStrToLocal = function(fechaStr){
     try {
       if(!fechaStr) return '';
@@ -4335,6 +5076,19 @@ document.addEventListener("DOMContentLoaded", function() {
     // Validar avance físico
     if(avanceFisicoActual > 0 && avanceFisicoActual < avanceFisicoAnterior){
       alert("⚠️ El % Avance Actual ("+avanceFisicoActual+"%) no puede ser menor que el Informe Anterior ("+avanceFisicoAnterior+"%).\nCorríjalo antes de exportar."); return;
+    }
+    // Validar PDFs de soporte
+    var _pdfInf = window._pdfInformeData || null;
+    var _pdfSig = window._pdfSigaData || null;
+    if(!_pdfInf){
+      var z=document.getElementById('pdfInformeZone');
+      if(z){z.style.borderColor='#c62828';z.scrollIntoView({behavior:'smooth',block:'center'});}
+      alert("⚠️ Debes adjuntar el PDF del Informe Anterior antes de exportar."); return;
+    }
+    if(!_pdfSig){
+      var z2=document.getElementById('pdfSigaZone');
+      if(z2){z2.style.borderColor='#c62828';z2.scrollIntoView({behavior:'smooth',block:'center'});}
+      alert("⚠️ Debes adjuntar el PDF del Radicado SIGA Anterior antes de exportar."); return;
     }
     // Validar comentario final
     var _comentFinalCheck = document.getElementById('comentarioFinalInput') ? document.getElementById('comentarioFinalInput').value.trim() : comentarioFinal;
@@ -5488,7 +6242,15 @@ document.addEventListener("DOMContentLoaded", function() {
     // Generar ZIP con PDF + JSON + Fotos
     var reportePdfBlob = doc.output('blob');
     var nombreBase = generarNombreBase();
-    var datos = {proyecto:nombreProyecto, usuario:usuarioActivo, fecha:new Date().toLocaleString('es-CO'), fechaInformeISO:(_fechaInformeCustom ? _fechaInformeCustom.toISOString() : null), registros:registros, fotosAvanceObra:fotosAvanceObra, requerimientos:requerimientos, comentarioFinal:comentarioFinalPDF, noContrato:noContrato, anioContrato:anioContrato, noContratoInterv:noContratoInterv, anioContratoInterv:anioContratoInterv, colaborador:colaborador, colaborador3:colaborador3, anexosDocs:anexosDocs.map(function(a){return {nombre:a.nombre,tipo:a.tipo,src:a.tipo==='imagen'?a.src:'',fileName:a.fileName||''};}), avanceFisicoAnterior:avanceFisicoAnterior, avanceFisicoActual:avanceFisicoActual, coordsProyecto:coordsProyecto };
+    var _numInformeExp = document.getElementById('numInformeInput') ? document.getElementById('numInformeInput').value.trim() : '';
+    var _radicadoExp = document.getElementById('radicadoSigaInput') ? document.getElementById('radicadoSigaInput').value.trim() : '';
+    // Serializar _fotosOriginales y _fotosRects en cada registro antes de exportar
+    registros.forEach(function(r){
+      // Siempre guardar, aunque estén vacíos, para recuperar el estado completo
+      r._fotosOriginalesJSON = r._fotosOriginales ? JSON.parse(JSON.stringify(r._fotosOriginales)) : {};
+      r._fotosRectsJSON      = r._fotosRects      ? JSON.parse(JSON.stringify(r._fotosRects))      : {};
+    });
+    var datos = {proyecto:nombreProyecto, usuario:usuarioActivo, fecha:new Date().toLocaleString('es-CO'), fechaInformeISO:(_fechaInformeCustom ? _fechaInformeCustom.toISOString() : null), registros:registros, fotosAvanceObra:fotosAvanceObra, requerimientos:requerimientos, comentarioFinal:comentarioFinalPDF, noContrato:noContrato, anioContrato:anioContrato, noContratoInterv:noContratoInterv, anioContratoInterv:anioContratoInterv, colaborador:colaborador, colaborador3:colaborador3, anexosDocs:anexosDocs.map(function(a){return {nombre:a.nombre,tipo:a.tipo,src:a.tipo==='imagen'?a.src:'',fileName:a.fileName||''};}), avanceFisicoAnterior:avanceFisicoAnterior, avanceFisicoActual:avanceFisicoActual, coordsProyecto:coordsProyecto, numInforme:_numInformeExp, radicadoSigaAnterior:_radicadoExp };
     var jsonStr = JSON.stringify(datos, null, 2);
 
     // Merge PDF annexes using pdf-lib
@@ -5496,8 +6258,22 @@ document.addEventListener("DOMContentLoaded", function() {
     var btnExp2 = document.getElementById('btnExportar');
 
     async function mergePDFsAndZip(reporteBlob) {
-      // Si no hay anexos PDF o PDFLib no cargó, devolver el blob original directamente
-      if(pdfAnnexes.length === 0 || window._pdfLibFailed || typeof PDFLib === 'undefined') {
+      // Recopilar todos los PDFs a fusionar: anexosDocs + soportes del informe
+      var todosLosAnexosPDF = [];
+      // 1. Anexos de documentos del proyecto
+      pdfAnnexes.forEach(function(a){
+        if(a.src) todosLosAnexosPDF.push({src:a.src, nombre:a.nombre||a.fileName||'Anexo', tipo:'base64'});
+      });
+      // 2. PDF Informe Anterior (adjuntado en Soportes)
+      if(window._pdfInformeData && window._pdfInformeData.bytes){
+        todosLosAnexosPDF.push({bytes:window._pdfInformeData.bytes, nombre:'Informe Anterior', tipo:'bytes'});
+      }
+      // 3. PDF Radicado SIGA Anterior (adjuntado en Soportes)
+      if(window._pdfSigaData && window._pdfSigaData.bytes){
+        todosLosAnexosPDF.push({bytes:window._pdfSigaData.bytes, nombre:'Radicado SIGA Anterior', tipo:'bytes'});
+      }
+
+      if(todosLosAnexosPDF.length === 0 || window._pdfLibFailed || typeof PDFLib === 'undefined') {
         return reporteBlob;
       }
       var finalPdfBytes;
@@ -5505,15 +6281,21 @@ document.addEventListener("DOMContentLoaded", function() {
         var { PDFDocument } = PDFLib;
         var mainBytes = await reporteBlob.arrayBuffer();
         var mergedDoc = await PDFDocument.load(mainBytes);
-        for(var pi=0; pi<pdfAnnexes.length; pi++){
+        for(var pi=0; pi<todosLosAnexosPDF.length; pi++){
           try {
-            var b64 = pdfAnnexes[pi].src.split(',')[1];
-            if(!b64) continue;
-            var annexBytes = Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
+            var item = todosLosAnexosPDF[pi];
+            var annexBytes;
+            if(item.tipo==='bytes'){
+              annexBytes = item.bytes;
+            } else {
+              var b64 = item.src.split(',')[1];
+              if(!b64) continue;
+              annexBytes = Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
+            }
             var annexDoc = await PDFDocument.load(annexBytes, {ignoreEncryption:true});
             var pages = await mergedDoc.copyPages(annexDoc, annexDoc.getPageIndices());
             pages.forEach(function(p){ mergedDoc.addPage(p); });
-          } catch(eAnn){ console.warn('Annexe PDF skip:', eAnn); }
+          } catch(eAnn){ console.warn('PDF merge skip ('+pi+'):', eAnn); }
         }
         finalPdfBytes = await mergedDoc.save();
         return new Blob([finalPdfBytes], {type:'application/pdf'});
@@ -5528,7 +6310,15 @@ document.addEventListener("DOMContentLoaded", function() {
     zip.file(nombreBase+'.pdf', pdfBlob);
     zip.file(nombreBase+'.json', jsonStr);
 
-    // Agregar carpeta de fotos
+    // Adjuntar PDFs de soporte si existen
+    if(window._pdfInformeData && window._pdfInformeData.bytes){
+      zip.file('soporte_informe_anterior_'+( window._pdfInformeData.nombre||'informe.pdf'), window._pdfInformeData.bytes, {binary:true});
+    }
+    if(window._pdfSigaData && window._pdfSigaData.bytes){
+      zip.file('soporte_radicado_siga_'+(window._pdfSigaData.nombre||'siga.pdf'), window._pdfSigaData.bytes, {binary:true});
+    }
+
+    // Agregar carpeta de fotos (anotadas) + fotos originales si existen
     var carpetaFotos = zip.folder('fotos');
     var totalFotos = 0;
     registros.forEach(function(r, ri) {
@@ -5538,6 +6328,11 @@ document.addEventListener("DOMContentLoaded", function() {
         var obsNum = String(ri+1).padStart(2,'0');
         var fotoNum = String(fi+1).padStart(2,'0');
         carpetaFotos.file('obs'+obsNum+'_foto'+fotoNum+'.jpg', base64, {base64:true});
+        // Guardar foto original si existe (para poder re-editar señales)
+        if(r._fotosOriginales && r._fotosOriginales[fi]){
+          var origBase64 = r._fotosOriginales[fi].split(',')[1];
+          if(origBase64) carpetaFotos.file('obs'+obsNum+'_foto'+fotoNum+'_orig.jpg', origBase64, {base64:true});
+        }
         totalFotos++;
       });
     });
