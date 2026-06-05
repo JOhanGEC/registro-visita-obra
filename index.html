@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Visita Técnica de Obra v5.0</title>
+<title>Visita Técnica de Obra v6.0</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Open+Sans:wght@400;600&family=Bebas+Neue&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{ --rojo:#c62828; --rojo-oscuro:#a31515; --rojo-sutil:rgba(198,40,40,0.07); --gris:#757575; --fondo:#f0f0f0; }
@@ -792,7 +792,7 @@ button:active { transform:translateY(0); }
   </div>
 
   <!-- Badge versión -->
-  <div id="loginVersionBadge">v5.0</div>
+  <div id="loginVersionBadge">v6.0</div>
 
   <!-- Panel lateral de login -->
   <div id="loginPanel">
@@ -813,7 +813,7 @@ button:active { transform:translateY(0); }
       </div>
       <!-- Dirección de Bienes -->
       <div style="font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(0.62rem,2.8vw,0.82rem);letter-spacing:3px;color:#1a0806;text-transform:uppercase;line-height:1.1;margin-bottom:2px;">Dirección de Bienes</div>
-      <div style="font-family:'Space Grotesk',sans-serif;font-size:0.52rem;font-weight:400;letter-spacing:1.5px;color:rgba(0,0,0,0.35);text-transform:uppercase;">Sistema de Visita Técnica · v5.0 · 2026</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:0.52rem;font-weight:400;letter-spacing:1.5px;color:rgba(0,0,0,0.35);text-transform:uppercase;">Sistema de Visita Técnica · v6.0 · 2026</div>
     </div>
 
     <!-- Headline -->
@@ -965,13 +965,15 @@ button:active { transform:translateY(0); }
   <!-- Coords ocultas — se restauran automáticamente desde el JSON del ZIP -->
   <input type="hidden" id="bitacoraCoords" value="">
   <div style="background:linear-gradient(135deg,#fdf5f5,#fff9f9);border:1.5px solid rgba(198,40,40,0.25);border-radius:12px;padding:14px;margin-bottom:12px;">
-    <label style="font-weight:700;color:var(--rojo);font-size:13px;display:block;margin-bottom:8px;">CAPTURA DE FOTOS</label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-      <button type="button" onclick="document.getElementById('bitacoraFotoInput').click()" class="btn-small" style="width:auto;flex:1;">📷 Camara</button>
-      <button type="button" onclick="document.getElementById('bitacoraGaleriaInput').click()" class="btn-small btn-secundario" style="width:auto;flex:1;">🖼️ Galeria</button>
+    <label style="font-weight:700;color:var(--rojo);font-size:13px;display:block;margin-bottom:8px;">CAPTURA DE FOTOS / VIDEO</label>
+    <div style="display:flex;gap:6px;flex-wrap:nowrap;margin-bottom:8px;">
+      <button type="button" id="btnBitFotoCombo" class="btn-small" style="width:auto;flex:1;min-width:0;font-size:11px;padding:8px 4px;">📷 Foto</button>
+      <button type="button" id="btnBitVideoCombo" class="btn-small" style="width:auto;flex:1;min-width:0;font-size:11px;padding:8px 4px;background:linear-gradient(135deg,#6a1b9a,#4a148c);box-shadow:0 2px 8px rgba(106,27,154,0.35);">🎬 Video</button>
+      <button type="button" onclick="window._abrirGaleriaGlobal()" style="flex:1;min-width:0;padding:8px 4px;border-radius:8px;border:none;background:linear-gradient(135deg,#1a237e,#283593);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;box-shadow:0 2px 8px rgba(26,35,126,0.4);">✨ Galería 3D</button>
     </div>
     <input type="file" id="bitacoraFotoInput" accept="image/*" capture="environment" style="display:none;margin:0;" multiple>
     <input type="file" id="bitacoraGaleriaInput" accept="image/*" style="display:none;margin:0;" multiple>
+    <input type="file" id="bitacoraVideoGalInput" accept="video/*" style="display:none;margin:0;">
     <!-- Campo de etiqueta: solo en carrusel inline; este input oculto mantiene compatibilidad JS -->
     <input type="text" id="bitacoraDescFoto" style="display:none;" value="">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
@@ -1090,13 +1092,16 @@ button:active { transform:translateY(0); }
     <strong>Contrato:</strong> <span id="contratoDisplay">—</span><br>
     <strong>Usuario:</strong> <span id="usuarioDisplay"></span>
   </div>
-  <label>Fotos (máx. 4):</label>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-    <button type="button" onclick="document.getElementById('fotoInput').click()" class="btn-small" style="width:auto;flex:1;">📷 Tomar Foto</button>
-    <button type="button" onclick="document.getElementById('galeriaInput').click()" class="btn-small btn-secundario" style="width:auto;flex:1;">🖼️ Galería</button>
+  <label>Fotos / Video (máx. 4 capturas):</label>
+  <div style="display:flex;gap:6px;flex-wrap:nowrap;margin-bottom:6px;">
+    <button type="button" id="btnFotoCombo" class="btn-small" style="width:auto;flex:1;min-width:0;font-size:11px;padding:8px 4px;">📷 Foto</button>
+    <button type="button" id="btnVideoCombo" class="btn-small" style="width:auto;flex:1;min-width:0;font-size:11px;padding:8px 4px;background:linear-gradient(135deg,#6a1b9a,#4a148c);box-shadow:0 2px 8px rgba(106,27,154,0.35);">🎬 Video</button>
+    <button id="btnAvanceObra" style="flex:1;min-width:0;background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;border:none;border-radius:8px;padding:8px 4px;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;box-shadow:0 2px 8px rgba(21,101,192,0.3);">📸 Avance</button>
+    <button type="button" onclick="window._abrirGaleriaGlobal()" style="flex:1;min-width:0;padding:8px 4px;border-radius:8px;border:none;background:linear-gradient(135deg,#1a237e,#283593);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;box-shadow:0 2px 8px rgba(26,35,126,0.4);">✨ Galería</button>
   </div>
   <input type="file" accept="image/*" capture="environment" id="fotoInput" style="display:none;margin:0;">
   <input type="file" accept="image/*" id="galeriaInput" style="display:none;margin:0;">
+  <input type="file" accept="video/*" id="videoGaleriaInputObs" style="display:none;margin:0;">
   <span class="label-fotos-cantidad" id="labelCantFotos">0 / 4 fotos</span>
   <div id="previewFotos" class="fotos-container"></div>
 
@@ -1183,7 +1188,6 @@ button:active { transform:translateY(0); }
 
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
     <button id="btnAgregar" style="flex:1;">Agregar Observación</button>
-    <button id="btnAvanceObra" style="flex:1;background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;border:none;border-radius:8px;padding:10px 12px;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(21,101,192,0.3);">📸 Avance de Obra</button>
   </div>
   <button id="btnVerObservaciones" class="btn-secundario">Ver Observaciones (<span id="contadorObs">0</span>)</button>
   <!-- AVANCE FÍSICO -->
@@ -1213,12 +1217,9 @@ button:active { transform:translateY(0); }
       </div>
     </div>
   </div>
-  <button id="btnVerRequerimientos" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#555,#333);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);margin:4px 0;">📋 Requerimientos (<span id="contadorReq">0</span>)</button>
-  <button id="btnVerAnexosDocs" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#c62828,#a31515);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(198,40,40,0.3);margin:4px 0;">📎 Anexos (<span id="contadorAnexosDocs">0</span>)</button>
-  <!-- SOPORTES PDF DEL INFORME — obligatorio para exportar -->
+  <!-- SOPORTES PDF DEL INFORME -->
   <div id="bloqueInformeRadicado" style="margin:6px 0 4px;padding:13px 14px 12px;background:#fff8e1;border:1.5px solid rgba(230,81,0,0.35);border-radius:10px;">
-    <div style="font-weight:700;color:#e65100;font-size:13px;margin-bottom:10px;">📎 Soportes del Informe <span style="font-weight:400;font-size:11px;color:#888;">(obligatorio para exportar)</span></div>
-    <!-- PDF Informe Anterior -->
+    <div style="font-weight:700;color:#e65100;font-size:13px;margin-bottom:10px;">📎 Soportes del Informe <span style="font-weight:400;font-size:11px;color:#888;">(se adjuntan al ZIP)</span></div>
     <div style="margin-bottom:10px;">
       <label style="display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:5px;">📄 PDF Informe Anterior</label>
       <div id="pdfInformeZone" onclick="document.getElementById('pdfInformeFile').click()"
@@ -1232,7 +1233,6 @@ button:active { transform:translateY(0); }
       </div>
       <input type="file" id="pdfInformeFile" accept=".pdf,application/pdf" style="display:none;margin:0;">
     </div>
-    <!-- PDF Radicado SIGA Anterior -->
     <div>
       <label style="display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:5px;">📋 PDF Radicado SIGA Anterior</label>
       <div id="pdfSigaZone" onclick="document.getElementById('pdfSigaFile').click()"
@@ -1257,8 +1257,16 @@ button:active { transform:translateY(0); }
     <textarea id="comentarioFinalInput" rows="4" placeholder="Escriba sus conclusiones generales de la visita técnica (mínimo 50 caracteres). Este texto aparecerá al final del informe PDF..." style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid rgba(100,60,180,0.25);font-family:Open Sans,sans-serif;font-size:13px;resize:vertical;background:#fff;color:#222;margin:0;"></textarea>
     <span style="font-size:10.5px;display:block;text-align:right;margin-top:3px;" id="comentarioContador">0 / mín. 50 caracteres</span>
   </div>
-  <button id="btnExportarJSON" title="Exportar JSON para continuar editando" style="width:auto;padding:7px 18px;font-size:12px;margin:4px auto;display:block;border-radius:8px;border:none;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;box-shadow:0 2px 8px rgba(21,101,192,0.3);">💾 Guardar JSON</button>
-  <button id="btnExportarZIPReg" title="Exportar informe completo ZIP (PDF + JSON + fotos + anexos)" style="width:auto;padding:7px 18px;font-size:12px;margin:4px auto;display:block;border-radius:8px;border:none;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff;box-shadow:0 2px 8px rgba(46,125,50,0.3);">📦 Exportar ZIP</button>
+  <!-- FILA: Requerimientos + Anexos + Exportar ZIP -->
+  <div style="display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap;">
+    <button id="btnVerRequerimientos" style="flex:1;min-width:100px;padding:10px 6px;border-radius:8px;border:none;background:linear-gradient(135deg,#555,#333);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);">📋 Req. (<span id="contadorReq">0</span>)</button>
+    <button id="btnVerAnexosDocs" style="flex:1;min-width:100px;padding:10px 6px;border-radius:8px;border:none;background:linear-gradient(135deg,#c62828,#a31515);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 2px 8px rgba(198,40,40,0.3);">📎 Anexos (<span id="contadorAnexosDocs">0</span>)</button>
+    <button id="btnExportarZIPReg" title="Exportar informe completo ZIP (PDF + JSON + fotos + anexos)" style="flex:2;min-width:120px;padding:10px 6px;border-radius:9px;border:none;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff;box-shadow:0 3px 12px rgba(46,125,50,0.35);">📦 Exportar ZIP</button>
+  </div>
+  <!-- btnExportarJSON oculto — se mantiene para el listener JS pero no se muestra -->
+  <button id="btnExportarJSON" style="display:none;">💾 Guardar JSON</button>
+  <!-- btnExportar oculto — necesario para el JS de exportación -->
+  <button id="btnExportar" style="display:none;">📦 Exportar (.zip)</button>
 </div>
 
 <!-- ===== PANTALLA 4: VER OBSERVACIONES ===== -->
@@ -1309,14 +1317,12 @@ button:active { transform:translateY(0); }
   </div>
   <!-- Botón ver anexos de avance de obra -->
   <button id="btnVerAnexos" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(21,101,192,0.3);margin:4px 0;">📸 Ver Anexo Avance de Obra (<span id="contadorAnexos">0</span> fotos)</button>
-  <button id="btnVerGaleria" onclick="window._abrirGaleriaGlobal()" style="width:100%;padding:11px;border-radius:8px;border:none;background:linear-gradient(135deg,#1a237e,#283593);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 16px rgba(26,35,126,0.5);margin:4px 0;letter-spacing:0.4px;">✨ Ver Todas las Fotos — Galería 3D</button>
   <div class="nav-obs">
     <button id="btnObsAnterior">&#9664;</button>
     <span class="obs-indicator" id="obsIndicador">1 / 1</span>
     <button id="btnObsSiguiente">&#9654;</button>
   </div>
   <button id="btnVolverRegistro" class="btn-secundario">&#8592; Nueva Observación</button>
-  <button id="btnExportar">📦 Exportar (.zip)</button>
 </div>
 </div>
 
@@ -2031,6 +2037,31 @@ document.addEventListener("DOMContentLoaded", function() {
             }
           });
           if(!jsonFile) { alert("No se encontró un archivo .json dentro del ZIP"); return; }
+          // Restaurar PDFs soporte (informe anterior y radicado SIGA)
+          zip.forEach(function(path, entry){
+            var lpath = path.toLowerCase();
+            if(lpath.match(/soporte_informe/)){
+              entry.async('arraybuffer').then(function(buf){
+                window._pdfInformeData = {nombre: path.replace(/^.*[/\\]/,''), bytes: new Uint8Array(buf), size: buf.byteLength};
+                var nm = document.getElementById('pdfInformeNombre');
+                var ck = document.getElementById('pdfInformeCheck');
+                var zo = document.getElementById('pdfInformeZone');
+                if(nm) nm.innerText = window._pdfInformeData.nombre + '  (' + (buf.byteLength/1024).toFixed(0) + ' KB)';
+                if(ck) ck.style.display = 'inline';
+                if(zo){ zo.style.borderColor='rgba(46,125,50,0.6)'; zo.style.background='#f0fff4'; }
+              }).catch(function(){});
+            } else if(lpath.match(/soporte_radicado/)){
+              entry.async('arraybuffer').then(function(buf){
+                window._pdfSigaData = {nombre: path.replace(/^.*[/\\]/,''), bytes: new Uint8Array(buf), size: buf.byteLength};
+                var nm = document.getElementById('pdfSigaNombre');
+                var ck = document.getElementById('pdfSigaCheck');
+                var zo = document.getElementById('pdfSigaZone');
+                if(nm) nm.innerText = window._pdfSigaData.nombre + '  (' + (buf.byteLength/1024).toFixed(0) + ' KB)';
+                if(ck) ck.style.display = 'inline';
+                if(zo){ zo.style.borderColor='rgba(46,125,50,0.6)'; zo.style.background='#f0fff4'; }
+              }).catch(function(){});
+            }
+          });
           // También indexar fotos originales (_orig) para restaurar señales
           var origFotos = {}; // "obs01_foto01" -> dataUrl
           var origPromises = [];
@@ -2102,6 +2133,13 @@ document.addEventListener("DOMContentLoaded", function() {
 
   // ===== MÓDULO BITÁCORA FOTOGRÁFICA =====
   var bitacoraFotos = []; // [{desc, dataUrl, ts}]
+  // Exponer globalmente para que la Galería 3D y el motor de video puedan acceder
+  Object.defineProperty(window, '_bitacoraFotos', {
+    get: function(){ return bitacoraFotos; },
+    configurable: true
+  });
+  // Exponer renderBitacoraPreview para el motor de video
+  window._renderBitacoraPreview = function(){ renderBitacoraPreview(); };
 
   function generarDescBitacora(proyecto) {
     var pad2 = function(n){ return String(n).padStart(2,'0'); };
@@ -2436,7 +2474,7 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.setFont(undefined,'bold'); doc.setFontSize(14);
     doc.text(String(now.getFullYear()), pw/2, 264, {align:'center'});
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(150,150,150);
-    doc.text('Bitácora Fotográfica de Visita de Obra — v5.0', pw/2, 271, {align:'center'});
+    doc.text('Bitácora Fotográfica de Visita de Obra — v6.0', pw/2, 271, {align:'center'});
     pieBit(1);
 
     // ═══ PÁG 2 — INTRODUCCIÓN ═══
@@ -2494,7 +2532,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // PÁGINAS REGISTRO FOTOGRÁFICO — grid 2×2
     var bPerPag = 4;
     var bGapX = 8, bGapY = 10;
-    var bCapH = 8;
+    var bCapH = 14;  // altura para 2 líneas de descripción (era 8)
     var bHeaderH = 40;
     var bIW = (190 - bGapX) / 2;
     var bIH = (ph - 18 - bHeaderH - bGapY - bCapH*2 - 22) / 2;
@@ -2502,6 +2540,7 @@ document.addEventListener("DOMContentLoaded", function() {
     var totalFotoPags = Math.ceil(bitacoraFotos.length / bPerPag);
     var pagIdx = 0;
     function processNextFotoPag() {
+      try {
       if(pagIdx >= totalFotoPags) {
         // Guardar PDF y empacar ZIP
         var pdfBlob = doc.output('arraybuffer');
@@ -2534,17 +2573,30 @@ document.addEventListener("DOMContentLoaded", function() {
         zip.file('sesion_Bitacora_'+safeProy+'_'+fechaNom+'.json', JSON.stringify(datosBit));
         var fotosFolder = zip.folder('fotos');
         bitacoraFotos.forEach(function(f, i){
-          var b64 = f.dataUrl.split(',')[1];
-          fotosFolder.file('foto_'+(i+1)+'_'+fechaNom+'.jpg', b64, {base64:true});
+          try {
+            if(f && f.dataUrl && f.dataUrl.indexOf(',') > 0){
+              var b64 = f.dataUrl.split(',')[1];
+              if(b64) fotosFolder.file('foto_'+(i+1)+'_'+fechaNom+'.jpg', b64, {base64:true});
+            }
+          } catch(fe){ console.warn('Error foto '+i+' al empacar ZIP:', fe); }
         });
-        zip.generateAsync({type:'blob'}).then(function(blob){
+        // Adjuntar videos al ZIP (carpeta videos/)
+        var _vidPromise = window._adjuntarVideosAlZip ? window._adjuntarVideosAlZip(zip) : Promise.resolve();
+        btn.innerText='⏳ Empacando ZIP...';
+        _vidPromise.then(function(){
+          return zip.generateAsync({type:'blob'});
+        }).then(function(blob){
           var a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
           a.download = 'Bitacora_'+safeProy+'_'+fechaNom+'.zip';
           document.body.appendChild(a); a.click();
           setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 1000);
           btn.disabled=false; btn.innerText='📦 Exportar ZIP + PDF';
-        }).catch(function(err){ alert('Error al generar ZIP: '+err); btn.disabled=false; btn.innerText='📦 Exportar ZIP + PDF'; });
+        }).catch(function(err){
+          console.error('ZIP error:', err);
+          alert('Error al generar ZIP: '+err);
+          btn.disabled=false; btn.innerText='📦 Exportar ZIP + PDF';
+        });
         return;
       }
       // Render sincrónico grilla 2x2
@@ -2563,22 +2615,39 @@ document.addEventListener("DOMContentLoaded", function() {
         var bgIdx = bai + bfi;
         if(bgIdx >= bitacoraFotos.length) break;
         var bFoto = bitacoraFotos[bgIdx];
+        if(!bFoto || !bFoto.dataUrl) continue;
         var bCol = bfi % 2, bRow = Math.floor(bfi/2);
         var bfx = 10 + bCol*(bIW+bGapX);
         var bfy = bay + bRow*(bIH+bCapH+bGapY);
         doc.setDrawColor(180,180,180); doc.setLineWidth(0.4);
         doc.roundedRect(bfx, bfy, bIW, bIH, 2, 2, 'S');
-        try{ doc.addImage(bFoto.dataUrl, 'JPEG', bfx, bfy, bIW, bIH); }catch(e){}
+        try{ doc.addImage(bFoto.dataUrl, 'JPEG', bfx, bfy, bIW, bIH); }catch(imgErr){ console.warn('addImage err foto '+(bgIdx+1), imgErr); }
         var bNumFoto = bgIdx + 1;
         var bCapTxt = 'Foto N\u00b0' + bNumFoto + ': ' + (bFoto.desc || '(sin descripcion)');
         doc.setFontSize(7); doc.setFont(undefined,'bold'); doc.setTextColor(40,40,40);
         var bCapLines = doc.splitTextToSize(bCapTxt, bIW);
-        doc.text(bCapLines[0], bfx+bIW/2, bfy+bIH+5, {align:'center'});
+        var bCapY = bfy + bIH + 5;
+        doc.text(bCapLines[0], bfx + bIW/2, bCapY, {align:'center'});
+        if(bCapLines.length > 1){
+          doc.text(bCapLines[1], bfx + bIW/2, bCapY + 5, {align:'center'});
+        }
       }
       pieBit(pagIdx+2);
-      pagIdx++; processNextFotoPag();
+      pagIdx++;
+      setTimeout(processNextFotoPag, 0); // liberar hilo para no bloquear UI
+      } catch(pageErr) {
+        console.error('Error en página '+(pagIdx+1)+':', pageErr);
+        // Continuar con la siguiente página en lugar de quedarse colgado
+        pagIdx++;
+        if(pagIdx < totalFotoPags){
+          setTimeout(processNextFotoPag, 0);
+        } else {
+          btn.disabled=false; btn.innerText='📦 Exportar ZIP + PDF';
+          alert('Error al generar PDF en página '+(pagIdx)+': '+pageErr.message+'\nIntenta reducir el número de fotos.');
+        }
+      }
     }
-    processNextFotoPag();
+    setTimeout(processNextFotoPag, 0);
   });
   // ===== FIN MÓDULO BITÁCORA =====
 
@@ -2711,6 +2780,132 @@ document.addEventListener("DOMContentLoaded", function() {
   // FOTOS
   document.getElementById("fotoInput").addEventListener("change",function(e){ manejarFoto(e.target.files[0]); e.target.value=""; });
   document.getElementById("galeriaInput").addEventListener("change",function(e){ manejarFoto(e.target.files[0]); e.target.value=""; });
+
+  // ── BOTÓN COMBO FOTO (cámara + galería) — pantallaRegistro ──────────────
+  (function(){
+    var btnF = document.getElementById('btnFotoCombo');
+    if(!btnF) return;
+    btnF.addEventListener('click', function(){
+      // Mostrar mini-menú contextual
+      var existing = document.getElementById('_fotoComboMenu');
+      if(existing){ document.body.removeChild(existing); return; }
+      var rect = btnF.getBoundingClientRect();
+      var menu = document.createElement('div');
+      menu.id = '_fotoComboMenu';
+      menu.style.cssText = 'position:fixed;z-index:9999;background:#fff;border:1.5px solid rgba(198,40,40,0.3);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,0.18);overflow:hidden;min-width:160px;';
+      menu.style.left = Math.min(rect.left, window.innerWidth-175) + 'px';
+      menu.style.top  = (rect.bottom + 4) + 'px';
+      function opcion(icon, label, fn){
+        var b = document.createElement('button');
+        b.style.cssText = 'display:block;width:100%;padding:11px 16px;border:none;background:#fff;text-align:left;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;color:#222;cursor:pointer;';
+        b.innerHTML = icon + ' ' + label;
+        b.onmouseenter = function(){ b.style.background='#fdf5f5'; };
+        b.onmouseleave = function(){ b.style.background='#fff'; };
+        b.onclick = function(){ document.body.removeChild(menu); fn(); };
+        return b;
+      }
+      menu.appendChild(opcion('📷','Tomar Foto', function(){ document.getElementById('fotoInput').click(); }));
+      menu.appendChild(opcion('🖼️','Desde Galería', function(){ document.getElementById('galeriaInput').click(); }));
+      document.body.appendChild(menu);
+      // Cerrar al tocar fuera
+      setTimeout(function(){
+        document.addEventListener('click', function _cl(e){ if(!menu.contains(e.target)){ try{document.body.removeChild(menu);}catch(ex){} document.removeEventListener('click',_cl); } });
+      }, 10);
+    });
+  })();
+
+  // ── BOTÓN COMBO VIDEO (grabar + galería) — pantallaRegistro ─────────────
+  (function(){
+    var btnV = document.getElementById('btnVideoCombo');
+    if(!btnV) return;
+    btnV.addEventListener('click', function(){
+      var existing = document.getElementById('_videoComboMenu');
+      if(existing){ document.body.removeChild(existing); return; }
+      var rect = btnV.getBoundingClientRect();
+      var menu = document.createElement('div');
+      menu.id = '_videoComboMenu';
+      menu.style.cssText = 'position:fixed;z-index:9999;background:#1a0a2e;border:1.5px solid rgba(180,100,255,0.4);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,0.35);overflow:hidden;min-width:170px;';
+      menu.style.left = Math.min(rect.left, window.innerWidth-185) + 'px';
+      menu.style.top  = (rect.bottom + 4) + 'px';
+      function opcion(icon, label, fn){
+        var b = document.createElement('button');
+        b.style.cssText = 'display:block;width:100%;padding:11px 16px;border:none;background:transparent;text-align:left;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;color:#ce93d8;cursor:pointer;';
+        b.innerHTML = icon + ' ' + label;
+        b.onmouseenter = function(){ b.style.background='rgba(180,100,255,0.12)'; };
+        b.onmouseleave = function(){ b.style.background='transparent'; };
+        b.onclick = function(){ document.body.removeChild(menu); fn(); };
+        return b;
+      }
+      menu.appendChild(opcion('🔴','Grabar con Cámara', function(){ window._abrirGrabarVideo('obs'); }));
+      menu.appendChild(opcion('📂','Cargar desde Galería', function(){ document.getElementById('videoGaleriaInputObs').click(); }));
+      document.body.appendChild(menu);
+      setTimeout(function(){
+        document.addEventListener('click', function _cl(e){ if(!menu.contains(e.target)){ try{document.body.removeChild(menu);}catch(ex){} document.removeEventListener('click',_cl); } });
+      }, 10);
+    });
+  })();
+
+  // ── BOTÓN COMBO FOTO — pantalla Bitácora ────────────────────────────────
+  (function(){
+    var btnBF = document.getElementById('btnBitFotoCombo');
+    if(!btnBF) return;
+    btnBF.addEventListener('click', function(){
+      var existing = document.getElementById('_bitFotoComboMenu');
+      if(existing){ document.body.removeChild(existing); return; }
+      var rect = btnBF.getBoundingClientRect();
+      var menu = document.createElement('div');
+      menu.id = '_bitFotoComboMenu';
+      menu.style.cssText = 'position:fixed;z-index:9999;background:#fff;border:1.5px solid rgba(198,40,40,0.3);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,0.18);overflow:hidden;min-width:160px;';
+      menu.style.left = Math.min(rect.left, window.innerWidth-175) + 'px';
+      menu.style.top  = (rect.bottom + 4) + 'px';
+      function opcion(icon, label, fn){
+        var b = document.createElement('button');
+        b.style.cssText = 'display:block;width:100%;padding:11px 16px;border:none;background:#fff;text-align:left;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;color:#222;cursor:pointer;';
+        b.innerHTML = icon + ' ' + label;
+        b.onmouseenter = function(){ b.style.background='#fdf5f5'; };
+        b.onmouseleave = function(){ b.style.background='#fff'; };
+        b.onclick = function(){ document.body.removeChild(menu); fn(); };
+        return b;
+      }
+      menu.appendChild(opcion('📷','Tomar Foto', function(){ document.getElementById('bitacoraFotoInput').click(); }));
+      menu.appendChild(opcion('🖼️','Desde Galería', function(){ document.getElementById('bitacoraGaleriaInput').click(); }));
+      document.body.appendChild(menu);
+      setTimeout(function(){
+        document.addEventListener('click', function _cl(e){ if(!menu.contains(e.target)){ try{document.body.removeChild(menu);}catch(ex){} document.removeEventListener('click',_cl); } });
+      }, 10);
+    });
+  })();
+
+  // ── BOTÓN COMBO VIDEO — pantalla Bitácora ───────────────────────────────
+  (function(){
+    var btnBV = document.getElementById('btnBitVideoCombo');
+    if(!btnBV) return;
+    btnBV.addEventListener('click', function(){
+      var existing = document.getElementById('_bitVideoComboMenu');
+      if(existing){ document.body.removeChild(existing); return; }
+      var rect = btnBV.getBoundingClientRect();
+      var menu = document.createElement('div');
+      menu.id = '_bitVideoComboMenu';
+      menu.style.cssText = 'position:fixed;z-index:9999;background:#1a0a2e;border:1.5px solid rgba(180,100,255,0.4);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,0.35);overflow:hidden;min-width:170px;';
+      menu.style.left = Math.min(rect.left, window.innerWidth-185) + 'px';
+      menu.style.top  = (rect.bottom + 4) + 'px';
+      function opcion(icon, label, fn){
+        var b = document.createElement('button');
+        b.style.cssText = 'display:block;width:100%;padding:11px 16px;border:none;background:transparent;text-align:left;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;color:#ce93d8;cursor:pointer;';
+        b.innerHTML = icon + ' ' + label;
+        b.onmouseenter = function(){ b.style.background='rgba(180,100,255,0.12)'; };
+        b.onmouseleave = function(){ b.style.background='transparent'; };
+        b.onclick = function(){ document.body.removeChild(menu); fn(); };
+        return b;
+      }
+      menu.appendChild(opcion('🔴','Grabar con Cámara', function(){ window._abrirGrabarVideo('bit'); }));
+      menu.appendChild(opcion('📂','Cargar desde Galería', function(){ document.getElementById('bitacoraVideoGalInput').click(); }));
+      document.body.appendChild(menu);
+      setTimeout(function(){
+        document.addEventListener('click', function _cl(e){ if(!menu.contains(e.target)){ try{document.body.removeChild(menu);}catch(ex){} document.removeEventListener('click',_cl); } });
+      }, 10);
+    });
+  })();
 
   function manejarFoto(file){
     if(!file) return;
@@ -2861,12 +3056,85 @@ document.addEventListener("DOMContentLoaded", function() {
     document.getElementById("labelCantFotos").innerText=fotosActuales.length+" / 4 fotos";
     fotosActuales.forEach(function(src,i){
       var div=document.createElement('div'); div.className='foto-item';
-      div.innerHTML='<img src="'+src+'" alt="Foto '+(i+1)+'">'
+      div.style.cssText='position:relative;margin:8px 0;border-radius:8px;overflow:hidden;border:1px solid #ddd;cursor:zoom-in;';
+      var isVideo = fotosActualesOriginales[i] && fotosActualesOriginales[i].esVideoCaptura;
+      div.innerHTML='<img src="'+src+'" alt="Foto '+(i+1)+'" style="width:100%;display:block;">'
+        +(isVideo?'<div style="position:absolute;top:6px;left:6px;background:linear-gradient(135deg,rgba(106,27,154,0.88),rgba(74,20,140,0.88));color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:9px;letter-spacing:0.8px;padding:2px 7px;border-radius:20px;pointer-events:none;">🎬 VIDEO</div>':'')
         +'<button class="btn-eliminar-foto" onclick="eliminarFotoActual('+i+')">X Eliminar</button>'
-        +'<button onclick="window._anotarFotoActual('+i+')" style="position:absolute;bottom:6px;left:6px;width:auto;padding:4px 10px;font-size:10px;margin:0;border-radius:6px;border:1.5px dashed rgba(198,40,40,0.7);background:rgba(255,255,255,0.9);color:#c62828;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;">✏️ Señalar</button>';
+        +'<button onclick="window._anotarFotoActual('+i+')" style="position:absolute;bottom:6px;left:6px;width:auto;padding:4px 10px;font-size:10px;margin:0;border-radius:6px;border:1.5px dashed rgba(198,40,40,0.7);background:rgba(255,255,255,0.9);color:#c62828;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;">✏️ Señalar</button>'
+        +'<button onclick="window._zoomFotoPreview('+i+')" style="position:absolute;bottom:6px;right:46px;width:auto;padding:4px 10px;font-size:10px;margin:0;border-radius:6px;border:1.5px solid rgba(21,101,192,0.5);background:rgba(255,255,255,0.9);color:#1565c0;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;">🔍 Zoom</button>';
       cont.appendChild(div);
     });
   }
+
+  // Zoom con navegación por teclado para fotos del formulario
+  window._zoomFotoPreview = function(startIdx){
+    var idx = startIdx;
+    var zov = document.createElement('div');
+    zov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.95);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;';
+
+    function renderZoom(){
+      zov.innerHTML = '';
+      var info = document.createElement('div');
+      info.style.cssText = 'color:rgba(150,210,255,0.9);font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;margin-bottom:8px;text-align:center;';
+      var isVid = fotosActualesOriginales[idx] && fotosActualesOriginales[idx].esVideoCaptura;
+      info.innerText = 'Foto ' + (idx+1) + ' de ' + fotosActuales.length + (isVid ? '  ·  🎬 Captura de video' : '');
+      zov.appendChild(info);
+
+      var img = document.createElement('img');
+      img.src = fotosActuales[idx];
+      img.style.cssText = 'max-width:100%;max-height:calc(100vh - 130px);object-fit:contain;border-radius:10px;display:block;box-shadow:0 0 40px rgba(60,140,255,0.4);';
+      zov.appendChild(img);
+
+      var bar = document.createElement('div');
+      bar.style.cssText = 'display:flex;gap:8px;margin-top:10px;width:100%;max-width:360px;';
+
+      var bPrev = document.createElement('button');
+      bPrev.innerHTML = '&#9664;';
+      bPrev.style.cssText = 'flex:0 0 44px;height:44px;border-radius:50%;border:1.5px solid rgba(120,160,255,0.4);background:rgba(80,120,255,0.15);color:#a0c4ff;font-size:18px;cursor:pointer;'+(idx===0?'opacity:0.3;pointer-events:none;':'');
+      bPrev.onclick = function(){ if(idx>0){idx--;renderZoom();} };
+      bar.appendChild(bPrev);
+
+      var bClose = document.createElement('button');
+      bClose.innerHTML = '✕ Cerrar';
+      bClose.style.cssText = 'flex:1;height:44px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;';
+      bClose.onclick = function(){ document.body.removeChild(zov); document.removeEventListener('keydown', _kbZoom); };
+      bar.appendChild(bClose);
+
+      var bNext = document.createElement('button');
+      bNext.innerHTML = '&#9654;';
+      bNext.style.cssText = 'flex:0 0 44px;height:44px;border-radius:50%;border:1.5px solid rgba(120,160,255,0.4);background:rgba(80,120,255,0.15);color:#a0c4ff;font-size:18px;cursor:pointer;'+(idx===fotosActuales.length-1?'opacity:0.3;pointer-events:none;':'');
+      bNext.onclick = function(){ if(idx<fotosActuales.length-1){idx++;renderZoom();} };
+      bar.appendChild(bNext);
+
+      zov.appendChild(bar);
+      // Toque fondo cierra
+      zov.addEventListener('click', function(e){ if(e.target===zov){ document.body.removeChild(zov); document.removeEventListener('keydown', _kbZoom); } });
+    }
+
+    function _kbZoom(e){
+      if(e.key==='ArrowLeft'  && idx>0){ idx--; renderZoom(); }
+      if(e.key==='ArrowRight' && idx<fotosActuales.length-1){ idx++; renderZoom(); }
+      if(e.key==='Escape'){ try{document.body.removeChild(zov);}catch(ex){} document.removeEventListener('keydown',_kbZoom); }
+    }
+    document.addEventListener('keydown', _kbZoom);
+
+    // Swipe táctil
+    var _px0=0, _py0=0;
+    zov.addEventListener('touchstart',function(e){ if(e.touches.length===1){_px0=e.touches[0].clientX;_py0=e.touches[0].clientY;} },{passive:true});
+    zov.addEventListener('touchend',function(e){
+      if(e.changedTouches.length===1){
+        var dx=e.changedTouches[0].clientX-_px0, dy=e.changedTouches[0].clientY-_py0;
+        if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)){
+          if(dx<0 && idx<fotosActuales.length-1){idx++;renderZoom();}
+          else if(dx>0 && idx>0){idx--;renderZoom();}
+        }
+      }
+    },{passive:true});
+
+    renderZoom();
+    document.body.appendChild(zov);
+  };
 
   window.eliminarFotoActual=function(i){ fotosActuales.splice(i,1); fotosActualesOriginales.splice(i,1); actualizarPreviewFotos(); };
 
@@ -4064,15 +4332,16 @@ document.addEventListener("DOMContentLoaded", function() {
     var ci={'Critico':'impacto-critico','Crítico':'impacto-critico','Alto':'impacto-alto','Medio':'impacto-medio','Bajo':'impacto-bajo'}[r.impacto]||'';
     var fHTML='';
     if(fotos.length>0){
-      fHTML='<div class="carrusel-fotos"><img src="'+fotos[fotoIndex]+'" id="obsCarruselImg" alt="Foto '+(fotoIndex+1)+'" onclick="window._anotarFoto('+obsIndex+','+fotoIndex+')" style="cursor:pointer;border:2px dashed rgba(198,40,40,0.45);" title="✏️ Toca para señalar">'
+      fHTML='<div class="carrusel-fotos"><img src="'+fotos[fotoIndex]+'" id="obsCarruselImg" alt="Foto '+(fotoIndex+1)+'" onclick="window._zoomFotoObs('+obsIndex+','+fotoIndex+')" style="cursor:zoom-in;border:2px dashed rgba(21,101,192,0.45);" title="🔍 Toca para ampliar">'
         +'<div class="nav-fotos">'
         +'<button '+(fotoIndex===0?'disabled':'')+' onclick="cambiarFoto(-1)">&#9664;</button>'
         +'<span class="foto-indicator">Foto '+(fotoIndex+1)+' de '+fotos.length+'</span>'
         +'<button '+(fotoIndex===fotos.length-1?'disabled':'')+' onclick="cambiarFoto(1)">&#9654;</button>'
         +'</div>'
         +'<div style="display:flex;gap:6px;margin-top:4px;">'
+        +'<button onclick="window._zoomFotoObs('+obsIndex+','+fotoIndex+')" style="flex:1;padding:7px;border-radius:7px;border:1.5px solid rgba(21,101,192,0.5);background:#f0f7ff;color:#1565c0;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;">🔍 Zoom</button>'
         +'<button onclick="window._anotarFoto('+obsIndex+','+fotoIndex+')" style="flex:2;padding:7px;border-radius:7px;border:1.5px dashed rgba(198,40,40,0.5);background:#fff5f5;color:#c62828;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;">✏️ Señalar zona</button>'
-        +'<button onclick="window._eliminarSeñal('+obsIndex+','+fotoIndex+')" style="flex:1;padding:7px;border-radius:7px;border:1.5px solid rgba(150,150,150,0.4);background:#f8f8f8;color:#888;font-family:Montserrat,sans-serif;font-weight:600;font-size:10px;cursor:pointer;">🗑 Quitar señal</button>'
+        +'<button onclick="window._eliminarSeñal('+obsIndex+','+fotoIndex+')" style="flex:1;padding:7px;border-radius:7px;border:1.5px solid rgba(150,150,150,0.4);background:#f8f8f8;color:#888;font-family:Montserrat,sans-serif;font-weight:600;font-size:10px;cursor:pointer;">🗑 Señal</button>'
         +'</div>'
         +'<div class="fotos-barra">'
         +fotos.map(function(_,i){ return '<span class="'+(i===fotoIndex?'activo':'')+'"></span>'; }).join('')
@@ -4093,6 +4362,7 @@ document.addEventListener("DOMContentLoaded", function() {
       +'<p><strong>Estado:</strong> <span style="color:'+(r.solicitud==='Reiterada'?'#c62828':r.solicitud==='Subsanada'?'#2e7d32':r.solicitud==='En Proceso'?'#e65100':'#1565c0')+';font-weight:700;">'+( r.solicitud||'Nueva')+'</span></p>'
       +fHTML
       +'<p style="margin-top:10px;"><strong>Descripcion:</strong></p><p>'+r.observacion+'</p>'
+      +(r._video ? '<div style="margin:8px 0;padding:8px 12px;background:linear-gradient(135deg,rgba(106,27,154,0.12),rgba(74,20,140,0.08));border:1.5px solid rgba(180,100,255,0.4);border-radius:9px;display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">🎬</span><div style="flex:1;"><div style="font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;color:#ce93d8;">Video adjunto</div><div style="font-size:10px;color:#aaa;margin-top:1px;">'+r._video.ext.toUpperCase()+' · '+_fmtBytesObs(r._video.blob&&r._video.blob.size?r._video.blob.size:0)+'</div></div><button onclick="window._reproducirVideoObs('+obsIndex+')" style="padding:7px 12px;border-radius:7px;border:none;background:linear-gradient(135deg,#6a1b9a,#4a148c);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;">▶ Ver</button></div>' : '')
       +'<button onclick="toggleEditar('+obsIndex+')" class="btn-small btn-secundario" style="width:auto;margin-top:10px;">Editar observacion</button>'
       +'<div id="editArea_'+obsIndex+'" class="obs-edit-area">'
       +'<label>Observacion:</label><textarea id="editObs_'+obsIndex+'" rows="3">'+r.observacion+'</textarea>'
@@ -4113,6 +4383,78 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 
   window.cambiarFoto=function(dir){ var r=registros[obsIndex]; var fotos=r.fotos||(r.foto?[r.foto]:[]); fotoIndex=Math.max(0,Math.min(fotos.length-1,fotoIndex+dir)); renderCarrusel(); };
+
+  // Zoom de foto en pantalla observaciones con navegación por teclado ←→
+  window._zoomFotoObs = function(rIdx, fIdx){
+    var r = registros[rIdx]; if(!r) return;
+    var fotos = r.fotos||(r.foto?[r.foto]:[]);
+    if(!fotos.length) return;
+    var idx = fIdx || 0;
+
+    var zov = document.createElement('div');
+    zov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.95);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;';
+
+    function renderZ(){
+      zov.innerHTML = '';
+      var info = document.createElement('div');
+      info.style.cssText = 'color:rgba(150,210,255,0.9);font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;margin-bottom:8px;text-align:center;letter-spacing:0.4px;';
+      info.innerText = 'Obs. '+(rIdx+1)+' · Foto '+(idx+1)+' de '+fotos.length
+        +(r.disciplina ? '  ·  '+r.disciplina : '')+(r.lugar ? ' — '+r.lugar : '');
+      zov.appendChild(info);
+
+      var img = document.createElement('img');
+      img.src = fotos[idx];
+      img.style.cssText = 'max-width:100%;max-height:calc(100vh - 130px);object-fit:contain;border-radius:10px;display:block;box-shadow:0 0 40px rgba(60,140,255,0.4);';
+      zov.appendChild(img);
+
+      var bar = document.createElement('div');
+      bar.style.cssText = 'display:flex;gap:8px;margin-top:10px;width:100%;max-width:380px;';
+
+      var bP = document.createElement('button');
+      bP.innerHTML='&#9664;';
+      bP.style.cssText='flex:0 0 44px;height:44px;border-radius:50%;border:1.5px solid rgba(120,160,255,0.4);background:rgba(80,120,255,0.15);color:#a0c4ff;font-size:18px;cursor:pointer;'+(idx===0?'opacity:0.3;pointer-events:none;':'');
+      bP.onclick=function(){ if(idx>0){idx--;renderZ();} };
+      bar.appendChild(bP);
+
+      var bC = document.createElement('button');
+      bC.innerHTML='✕ Cerrar';
+      bC.style.cssText='flex:1;height:44px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;';
+      bC.onclick=function(){ try{document.body.removeChild(zov);}catch(e){} document.removeEventListener('keydown',_kb); };
+      bar.appendChild(bC);
+
+      var bN = document.createElement('button');
+      bN.innerHTML='&#9654;';
+      bN.style.cssText='flex:0 0 44px;height:44px;border-radius:50%;border:1.5px solid rgba(120,160,255,0.4);background:rgba(80,120,255,0.15);color:#a0c4ff;font-size:18px;cursor:pointer;'+(idx===fotos.length-1?'opacity:0.3;pointer-events:none;':'');
+      bN.onclick=function(){ if(idx<fotos.length-1){idx++;renderZ();} };
+      bar.appendChild(bN);
+
+      zov.appendChild(bar);
+      zov.addEventListener('click',function(e){ if(e.target===zov){ try{document.body.removeChild(zov);}catch(ex){} document.removeEventListener('keydown',_kb); } });
+    }
+
+    function _kb(e){
+      if(e.key==='ArrowLeft'  && idx>0){ idx--; renderZ(); }
+      if(e.key==='ArrowRight' && idx<fotos.length-1){ idx++; renderZ(); }
+      if(e.key==='Escape'){ try{document.body.removeChild(zov);}catch(ex){} document.removeEventListener('keydown',_kb); }
+    }
+    document.addEventListener('keydown', _kb);
+
+    // Swipe táctil
+    var _tx0=0, _ty0=0;
+    zov.addEventListener('touchstart',function(e){ if(e.touches.length===1){_tx0=e.touches[0].clientX;_ty0=e.touches[0].clientY;} },{passive:true});
+    zov.addEventListener('touchend',function(e){
+      if(e.changedTouches.length===1){
+        var dx=e.changedTouches[0].clientX-_tx0, dy=e.changedTouches[0].clientY-_ty0;
+        if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)){
+          if(dx<0 && idx<fotos.length-1){idx++;renderZ();}
+          else if(dx>0 && idx>0){idx--;renderZ();}
+        }
+      }
+    },{passive:true});
+
+    renderZ();
+    document.body.appendChild(zov);
+  };
 
   // ===== ANOTACIÓN GENÉRICA: 1 dedo · seleccionar/mover/redimensionar/eliminar/editar etiqueta =====
   window._anotarFotoGeneral = function(src, onSave, obsNumLabel, initialRects){
@@ -4610,14 +4952,42 @@ document.addEventListener("DOMContentLoaded", function() {
     };
 
     window._abrirGaleriaGlobal = function(){
-      var items=_todasLasFotos();
+      var items = [];
+      // Fotos de observaciones (modo informe)
+      registros.forEach(function(r,ri){
+        var fotos=r.fotos||(r.foto?[r.foto]:[]);
+        fotos.forEach(function(f,fi){
+          items.push({src:f, label:'Obs.'+(ri+1),
+            sub:(r.disciplina||'')+(r.lugar?' – '+r.lugar:''),
+            obsIdx:ri, fotoIdx:fi});
+        });
+        if(r._video && r._video.thumbnail){
+          items.push({src:r._video.thumbnail, label:'Obs.'+(ri+1)+' 🎬',
+            sub:(r.disciplina||'')+(r.lugar?' – '+r.lugar:'')+' · VIDEO',
+            obsIdx:ri, fotoIdx:-1, esVideo:true, videoRef:r._video});
+        }
+      });
+      (fotosAvanceObra||[]).forEach(function(f,i){
+        items.push({src:typeof f==='string'?f:f.src, label:'Avance', sub:'Foto '+(i+1), obsIdx:-1, fotoIdx:i});
+      });
+      // Fotos de bitácora (cuando se llama desde esa pantalla o están cargadas)
+      var _bFotos = window._bitacoraFotos || (typeof bitacoraFotos !== 'undefined' ? bitacoraFotos : []);
+      if(_bFotos && _bFotos.length > 0){
+        _bFotos.forEach(function(f, fi){
+          if(f && f.dataUrl){
+            items.push({src:f.dataUrl, label:'Bitácora '+(fi+1),
+              sub: f.desc || '', obsIdx:-2, fotoIdx:fi});
+          }
+        });
+      }
       if(!items.length){ alert('No hay fotos para mostrar.'); return; }
-      _mostrarGaleria3D(items, 0, false);
+      window._mostrarGaleria3DOriginal(items, 0, false);
     };
 
     // ─────────────────────────────────────────────────────
     //  MOTOR PRINCIPAL — vista tipo "cover flow" adaptativa
     // ─────────────────────────────────────────────────────
+    window._mostrarGaleria3DOriginal = function(items, startIdx, canSenal){ return _mostrarGaleria3D(items, startIdx, canSenal); };
     function _mostrarGaleria3D(items, startIdx, canSenal){
       var N=items.length, cur=((startIdx||0)+N)%N;
       var autoTimer=null, touchX0=0, isDragging=false;
@@ -4692,18 +5062,33 @@ document.addEventListener("DOMContentLoaded", function() {
         img2.loading='lazy';
         c.appendChild(img2);
 
+        // Badge VIDEO sobre thumbnail
+        if(item.esVideo){
+          var vidBadgeCard=document.createElement('div');
+          vidBadgeCard.style.cssText='position:absolute;top:7px;left:7px;background:linear-gradient(135deg,rgba(106,27,154,0.92),rgba(74,20,140,0.92));color:#fff;font-family:Montserrat,sans-serif;font-weight:900;font-size:9px;letter-spacing:1px;padding:3px 8px;border-radius:20px;pointer-events:none;z-index:3;box-shadow:0 2px 8px rgba(106,27,154,0.5);';
+          vidBadgeCard.innerText='▶ VIDEO';
+          c.appendChild(vidBadgeCard);
+          // Icono play centrado sobre thumbnail
+          var playIcon=document.createElement('div');
+          playIcon.style.cssText='position:absolute;top:0;left:0;width:100%;height:'+(CH-52)+'px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2;';
+          playIcon.innerHTML='<div style="width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,0.55);border:2px solid rgba(255,255,255,0.7);display:flex;align-items:center;justify-content:center;"><span style="color:#fff;font-size:18px;margin-left:3px;">▶</span></div>';
+          c.appendChild(playIcon);
+          // Borde morado en lugar de azul
+          c.style.boxShadow='0 0 0 1.5px rgba(180,100,255,0.3)';
+        }
+
         var inf=document.createElement('div');
         inf.style.cssText='height:52px;background:linear-gradient(180deg,rgba(8,8,35,0.93),rgba(4,4,20,0.98));'+
           'padding:6px 10px;box-sizing:border-box;';
-        inf.innerHTML='<div style="color:#90caf9;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;">'+item.label+'</div>'+
+        inf.innerHTML='<div style="color:'+(item.esVideo?'#ce93d8':'#90caf9')+';font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;">'+item.label+'</div>'+
           '<div style="color:rgba(255,255,255,.5);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">'+item.sub+'</div>';
         c.appendChild(inf);
 
         /* glow holo borde */
         var bd=document.createElement('div');
         bd.style.cssText='position:absolute;inset:0;border-radius:14px;pointer-events:none;'+
-          'border:1.5px solid rgba(100,170,255,0.2);'+
-          'box-shadow:inset 0 0 16px rgba(70,130,255,0.08);';
+          'border:1.5px solid '+(item.esVideo?'rgba(180,100,255,0.3)':'rgba(100,170,255,0.2)')+';'+
+          'box-shadow:inset 0 0 16px '+(item.esVideo?'rgba(106,27,154,0.12)':'rgba(70,130,255,0.08)')+';';
         c.appendChild(bd);
 
         (function(idx){
@@ -4757,6 +5142,7 @@ document.addEventListener("DOMContentLoaded", function() {
           d.style.background= i===cur?'rgba(140,200,255,.95)':'rgba(120,170,255,.25)';
         });
         layout();
+        _actualizarBtnVerObs();
         if(btnSenal){
           btnSenal.onclick=function(){
             stopAuto(); document.body.removeChild(ov);
@@ -4768,38 +5154,118 @@ document.addEventListener("DOMContentLoaded", function() {
       /* ── zoom overlay al tocar la foto activa ── */
       function _abrirZoom(itemIdx){
         var item=items[itemIdx];
-        var zov=document.createElement('div');
-        zov.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,0.94);'+
-          'display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;'+
-          'box-sizing:border-box;animation:_zfIn .22s ease;';
-        // Animación
+        // Si es item de video, abrir reproductor de video
+        if(item.esVideo && item.videoRef && item.videoRef.blob){
+          if(window._galeria3DVideoZoom){ window._galeria3DVideoZoom(itemIdx); return; }
+          var zvov=document.createElement('div');
+          zvov.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,0.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;';
+          var zvid=document.createElement('video');
+          zvid.src=URL.createObjectURL(item.videoRef.blob); zvid.controls=true;
+          zvid.style.cssText='width:100%;max-height:calc(100vh-120px);border-radius:10px;background:#000;';
+          zvov.appendChild(zvid);
+          var zvcl=document.createElement('button');
+          zvcl.innerHTML='✕ Cerrar'; zvcl.style.cssText='margin-top:10px;padding:10px 24px;border-radius:9px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;';
+          zvcl.onclick=function(){URL.revokeObjectURL(zvid.src);document.body.removeChild(zvov);};
+          zvov.appendChild(zvcl);
+          zvov.addEventListener('click',function(e){if(e.target===zvov){URL.revokeObjectURL(zvid.src);document.body.removeChild(zvov);}});
+          document.body.appendChild(zvov); zvid.play(); return;
+        }
+
+        // ── Zoom con navegación completa ──────────────────────────────
+        // Filtrar solo items de foto (no video) para la navegación
+        var fotoItems = items.map(function(it,i){ return {it:it, origIdx:i}; }).filter(function(x){ return !x.it.esVideo; });
+        var zIdx = 0;
+        for(var _fi=0; _fi<fotoItems.length; _fi++){ if(fotoItems[_fi].origIdx===itemIdx){ zIdx=_fi; break; } }
+
         if(!document.getElementById('_zfStyle')){
           var st=document.createElement('style'); st.id='_zfStyle';
           st.textContent='@keyframes _zfIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}';
           document.head.appendChild(st);
         }
-        // Info bar
-        var zInfo=document.createElement('div');
-        zInfo.style.cssText='color:rgba(150,210,255,.9);font-family:Montserrat,sans-serif;font-weight:700;'+
-          'font-size:13px;margin-bottom:8px;text-align:center;letter-spacing:.5px;max-width:90%;';
-        zInfo.innerText=item.label+'  ·  '+item.sub;
-        zov.appendChild(zInfo);
-        // Imagen
-        var zImg=document.createElement('img');
-        zImg.src=item.src;
-        zImg.style.cssText='max-width:100%;max-height:calc(100vh - 120px);object-fit:contain;'+
-          'border-radius:10px;display:block;box-shadow:0 0 40px rgba(60,140,255,.4);';
-        zov.appendChild(zImg);
-        // Botón cerrar
-        var zClose=document.createElement('button');
-        zClose.innerHTML='✕ Cerrar zoom';
-        zClose.style.cssText='margin-top:10px;padding:10px 24px;border-radius:9px;border:1.5px solid rgba(255,255,255,.2);'+
-          'background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);font-family:Montserrat,sans-serif;'+
-          'font-weight:700;font-size:12px;cursor:pointer;min-height:44px;';
-        zClose.onclick=function(){ document.body.removeChild(zov); };
-        zov.appendChild(zClose);
-        // Tap fuera cierra
-        zov.addEventListener('click',function(e){ if(e.target===zov) document.body.removeChild(zov); });
+
+        var zov=document.createElement('div');
+        zov.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,0.94);'+
+          'display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;'+
+          'box-sizing:border-box;';
+
+        function _renderZoom(){
+          zov.innerHTML='';
+          var curItem = fotoItems[zIdx].it;
+
+          // Info bar con contador
+          var zInfo=document.createElement('div');
+          zInfo.style.cssText='color:rgba(150,210,255,.9);font-family:Montserrat,sans-serif;font-weight:700;'+
+            'font-size:13px;margin-bottom:8px;text-align:center;letter-spacing:.5px;max-width:96%;';
+          zInfo.innerText=curItem.label+'  ·  '+curItem.sub+'  ('+(zIdx+1)+'/'+fotoItems.length+')';
+          zov.appendChild(zInfo);
+
+          // Imagen
+          var zImg=document.createElement('img');
+          zImg.src=curItem.src;
+          zImg.style.cssText='max-width:100%;max-height:calc(100vh - 130px);object-fit:contain;'+
+            'border-radius:10px;display:block;box-shadow:0 0 40px rgba(60,140,255,.4);animation:_zfIn .18s ease;';
+          zov.appendChild(zImg);
+
+          // Barra de navegación
+          var zBar=document.createElement('div');
+          zBar.style.cssText='display:flex;gap:8px;margin-top:10px;width:100%;max-width:400px;align-items:center;';
+
+          var zPrev=document.createElement('button');
+          zPrev.innerHTML='&#9664;';
+          zPrev.style.cssText='flex:0 0 44px;height:44px;border-radius:50%;border:1.5px solid rgba(120,160,255,.4);'+
+            'background:rgba(80,120,255,.15);color:#a0c4ff;font-size:18px;cursor:pointer;'+
+            (zIdx===0?'opacity:0.3;pointer-events:none;':'');
+          zPrev.addEventListener('click',function(){ if(zIdx>0){zIdx--;_renderZoom();} });
+          zBar.appendChild(zPrev);
+
+          var zCloseBtn=document.createElement('button');
+          zCloseBtn.innerHTML='✕ Cerrar zoom';
+          zCloseBtn.style.cssText='flex:1;height:44px;border-radius:9px;border:1.5px solid rgba(255,255,255,.2);'+
+            'background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);font-family:Montserrat,sans-serif;'+
+            'font-weight:700;font-size:12px;cursor:pointer;';
+          zCloseBtn.addEventListener('click', cerrarZoom);
+          zBar.appendChild(zCloseBtn);
+
+          var zNext=document.createElement('button');
+          zNext.innerHTML='&#9654;';
+          zNext.style.cssText='flex:0 0 44px;height:44px;border-radius:50%;border:1.5px solid rgba(120,160,255,.4);'+
+            'background:rgba(80,120,255,.15);color:#a0c4ff;font-size:18px;cursor:pointer;'+
+            (zIdx===fotoItems.length-1?'opacity:0.3;pointer-events:none;':'');
+          zNext.addEventListener('click',function(){ if(zIdx<fotoItems.length-1){zIdx++;_renderZoom();} });
+          zBar.appendChild(zNext);
+
+          zov.appendChild(zBar);
+          // Tap fondo cierra
+          zov.addEventListener('click',function(e){ if(e.target===zov) cerrarZoom(); });
+        }
+
+        function cerrarZoom(){
+          try{ document.body.removeChild(zov); }catch(e){}
+          document.removeEventListener('keydown', _kbZoom);
+        }
+
+        // Teclado ←→ y Escape
+        function _kbZoom(e){
+          if(e.key==='ArrowLeft'  && zIdx>0){ zIdx--; _renderZoom(); }
+          if(e.key==='ArrowRight' && zIdx<fotoItems.length-1){ zIdx++; _renderZoom(); }
+          if(e.key==='Escape') cerrarZoom();
+        }
+        document.addEventListener('keydown', _kbZoom);
+
+        // Swipe táctil
+        var _zTx0=0, _zTy0=0;
+        zov.addEventListener('touchstart',function(e){ if(e.touches.length===1){_zTx0=e.touches[0].clientX;_zTy0=e.touches[0].clientY;} },{passive:true});
+        zov.addEventListener('touchend',function(e){
+          if(e.changedTouches.length===1){
+            var dx=e.changedTouches[0].clientX-_zTx0, dy=e.changedTouches[0].clientY-_zTy0;
+            if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)){
+              if(dx<0 && zIdx<fotoItems.length-1){ zIdx++; _renderZoom(); }
+              else if(dx>0 && zIdx>0){ zIdx--; _renderZoom(); }
+            }
+          }
+        },{passive:true});
+
+        _renderZoom();
         document.body.appendChild(zov);
       }
 
@@ -4833,6 +5299,88 @@ document.addEventListener("DOMContentLoaded", function() {
           'cursor:pointer;min-height:46px;';
         bar.appendChild(btnSenal);
       }
+
+      // Botón Ver/Editar Observación (solo para fotos de observaciones reales)
+      var btnVerObs=document.createElement('button');
+      btnVerObs.innerHTML='📋';
+      btnVerObs.title='Ver y editar observación';
+      btnVerObs.style.cssText='width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,200,80,.5);'+
+        'background:rgba(255,160,0,.15);color:#ffcc80;font-size:18px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;';
+      bar.appendChild(btnVerObs);
+
+      function _actualizarBtnVerObs(){
+        var item=items[cur];
+        var visible = item && item.obsIdx >= 0 && !item.esVideo;
+        btnVerObs.style.opacity = visible ? '1' : '0.25';
+        btnVerObs.style.pointerEvents = visible ? 'auto' : 'none';
+      }
+
+      btnVerObs.addEventListener('click', function(){
+        var item=items[cur];
+        if(!item || item.obsIdx < 0 || item.esVideo) return;
+        var r=registros[item.obsIdx]; if(!r) return;
+        _abrirPanelObs(r, item.obsIdx);
+      });
+
+      // ── Panel flotante Ver/Editar Observación ──────────────────────────
+      function _abrirPanelObs(r, rIdx){
+        // Overlay semitransparente que no bloquea la galería
+        var pov = document.createElement('div');
+        pov.style.cssText='position:fixed;inset:0;z-index:100002;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;';
+
+        var panel = document.createElement('div');
+        panel.style.cssText='width:100%;max-width:520px;max-height:75vh;overflow-y:auto;'+
+          'background:rgba(10,10,30,0.97);border-radius:18px 18px 0 0;'+
+          'border-top:2px solid rgba(140,200,255,0.3);'+
+          'box-shadow:0 -8px 40px rgba(0,0,0,0.6);padding:16px 16px 20px;box-sizing:border-box;'+
+          'pointer-events:auto;animation:_panelUp 0.28s cubic-bezier(.25,.46,.45,.94);';
+
+        if(!document.getElementById('_panelUpStyle')){
+          var pst=document.createElement('style'); pst.id='_panelUpStyle';
+          pst.textContent='@keyframes _panelUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}';
+          document.head.appendChild(pst);
+        }
+
+        var ci={'Critico':'#ef5350','Crítico':'#ef5350','Alto':'#ff9800','Medio':'#fdd835','Bajo':'#66bb6a'}[r.impacto]||'#90caf9';
+        var solicitudColor={'Nueva':'#42a5f5','Reiterada':'#ef5350','Subsanada':'#66bb6a','En Proceso':'#ff9800'}[r.solicitud||'Nueva']||'#42a5f5';
+
+        panel.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">' +
+            '<div style="color:#90caf9;font-family:Montserrat,sans-serif;font-weight:900;font-size:0.9rem;">📋 Obs. #'+(rIdx+1)+' — '+escH(r.disciplina||'')+'</div>' +
+            '<button id="_panelObsCerrar" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;border-radius:8px;padding:5px 12px;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;">✕</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
+            '<span style="background:rgba(100,170,255,0.15);border:1px solid rgba(100,170,255,0.3);color:#90caf9;border-radius:20px;padding:3px 10px;font-size:11px;font-family:Montserrat,sans-serif;font-weight:600;">📍 '+escH(r.lugar||'—')+'</span>' +
+            '<span style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);color:'+ci+';border-radius:20px;padding:3px 10px;font-size:11px;font-family:Montserrat,sans-serif;font-weight:700;">⚠ '+escH(r.impacto||'—')+'</span>' +
+            '<span style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);color:'+solicitudColor+';border-radius:20px;padding:3px 10px;font-size:11px;font-family:Montserrat,sans-serif;font-weight:700;">'+escH(r.solicitud||'Nueva')+'</span>' +
+            '<span style="background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.5);border-radius:20px;padding:3px 10px;font-size:10px;font-family:Montserrat,sans-serif;">'+escH(r.fecha||'')+'</span>' +
+          '</div>' +
+          '<label style="color:rgba(255,255,255,0.55);font-size:10px;font-family:Montserrat,sans-serif;font-weight:600;letter-spacing:1px;display:block;margin-bottom:4px;">OBSERVACIÓN</label>' +
+          '<textarea id="_panelObsTA" rows="5" style="width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(140,200,255,0.25);border-radius:10px;color:#fff;font-family:Open Sans,sans-serif;font-size:13px;padding:10px 12px;resize:vertical;box-sizing:border-box;margin:0;">'+escH(r.observacion||'')+'</textarea>' +
+          '<div style="display:flex;gap:8px;margin-top:10px;">' +
+            '<button id="_panelObsGuardar" style="flex:1;padding:11px;border-radius:9px;border:none;background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;">💾 Guardar cambios</button>' +
+            '<button id="_panelObsCerrar2" style="flex:0 0 44px;height:44px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.6);font-size:18px;cursor:pointer;">✕</button>' +
+          '</div>';
+
+        pov.appendChild(panel);
+        document.body.appendChild(pov);
+
+        function cerrarPanel(){ try{document.body.removeChild(pov);}catch(e){} }
+        document.getElementById('_panelObsCerrar').onclick  = cerrarPanel;
+        document.getElementById('_panelObsCerrar2').onclick = cerrarPanel;
+        document.getElementById('_panelObsGuardar').onclick = function(){
+          var nuevo = document.getElementById('_panelObsTA').value.trim();
+          if(nuevo.length < 10){ alert('La observación es muy corta.'); return; }
+          r.observacion = nuevo;
+          cerrarPanel();
+          // Actualizar subtítulo de la galería si aplica
+          sub.innerText=(cur+1)+' / '+N+'  ·  '+items[cur].label+'  ·  '+items[cur].sub;
+        };
+        // Tap fuera del panel cierra
+        pov.addEventListener('click', function(e){ if(e.target===pov) cerrarPanel(); });
+      }
+
+      function escH(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
       var btnPrev=document.createElement('button');
       btnPrev.innerHTML='&#9664;';
@@ -5077,19 +5625,6 @@ document.addEventListener("DOMContentLoaded", function() {
     if(avanceFisicoActual > 0 && avanceFisicoActual < avanceFisicoAnterior){
       alert("⚠️ El % Avance Actual ("+avanceFisicoActual+"%) no puede ser menor que el Informe Anterior ("+avanceFisicoAnterior+"%).\nCorríjalo antes de exportar."); return;
     }
-    // Validar PDFs de soporte
-    var _pdfInf = window._pdfInformeData || null;
-    var _pdfSig = window._pdfSigaData || null;
-    if(!_pdfInf){
-      var z=document.getElementById('pdfInformeZone');
-      if(z){z.style.borderColor='#c62828';z.scrollIntoView({behavior:'smooth',block:'center'});}
-      alert("⚠️ Debes adjuntar el PDF del Informe Anterior antes de exportar."); return;
-    }
-    if(!_pdfSig){
-      var z2=document.getElementById('pdfSigaZone');
-      if(z2){z2.style.borderColor='#c62828';z2.scrollIntoView({behavior:'smooth',block:'center'});}
-      alert("⚠️ Debes adjuntar el PDF del Radicado SIGA Anterior antes de exportar."); return;
-    }
     // Validar comentario final
     var _comentFinalCheck = document.getElementById('comentarioFinalInput') ? document.getElementById('comentarioFinalInput').value.trim() : comentarioFinal;
     if(_comentFinalCheck.length < 50){ alert("El Comentario Final debe tener al menos 50 caracteres antes de exportar. Actual: "+_comentFinalCheck.length+" caracteres."); return; }
@@ -5208,7 +5743,7 @@ document.addEventListener("DOMContentLoaded", function() {
     var anioLabel=String(new Date().getFullYear());
     doc.text(anioLabel, pw/2, 264, {align:'center'});
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(150,150,150);
-    doc.text('Sistema de Visita Técnica de Obra — v5.0', pw/2, 271, {align:'center'});
+    doc.text('Sistema de Visita Técnica de Obra — v6.0', pw/2, 271, {align:'center'});
 
     // Otro Profesional ya incluido en filas2 arriba
 
@@ -6442,7 +6977,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
     generarDocxSIGA(nombreBase,function(docxBlob){
       if(docxBlob) zip.file(nombreBase+'-SIGA.docx',docxBlob);
-      finalizarZIP();
+      var _vp = window._adjuntarVideosAlZip ? window._adjuntarVideosAlZip(zip) : Promise.resolve();
+      _vp.then(function(){ finalizarZIP(); }).catch(function(){ finalizarZIP(); });
     });
     }).catch(function(errZip){
       console.error('Error en generación ZIP:', errZip);
@@ -6850,6 +7386,595 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 
 
+  // ===== MOTOR DE VIDEO — Grabar / Cargar / Reproducir / Capturar Frames =====
+  (function(){
+    // Almacén de videos por observación
+    window._videosObs = {};
+    window._videoActualObs = null;
+
+    // ── Helper: capturar frame y aplicar MISMA estampa que fotos normales ──
+    // posGPS: objeto GeolocationPosition o null
+    // overrideProy: nombre de proyecto alternativo (para bitácora)
+    function _capturarFrameDeVideo(videoEl, posGPS, overrideProy, callback){
+      // Si se llama con firma antigua (videoEl, callback), adaptar
+      if(typeof posGPS === 'function'){ callback = posGPS; posGPS = null; overrideProy = null; }
+      if(typeof overrideProy === 'function'){ callback = overrideProy; overrideProy = null; }
+
+      var cv = document.createElement('canvas');
+      cv.width  = videoEl.videoWidth  || 1280;
+      cv.height = videoEl.videoHeight || 720;
+      cv.getContext('2d').drawImage(videoEl, 0, 0, cv.width, cv.height);
+      var rawDataUrl = cv.toDataURL('image/jpeg', 0.92);
+      cv.width = 1; cv.height = 1;
+
+      // Usar aplicarEstampa — idéntica a la de fotos regulares
+      aplicarEstampa(rawDataUrl, posGPS, function(estampada){
+        callback(estampada);
+      }, overrideProy || null);
+    }
+
+    // ── Modal principal ─────────────────────────────────────────────────
+    window._abrirGrabarVideo = function(contexto){
+      var ov = document.createElement('div');
+      ov.id = '_videoModalOverlay';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99000;background:rgba(0,0,0,0.96);'+
+        'display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;box-sizing:border-box;';
+
+      ov.innerHTML =
+        '<div style="width:100%;max-width:520px;padding:12px 12px 10px;box-sizing:border-box;">' +
+          // Header
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+            '<div style="color:#ce93d8;font-family:Montserrat,sans-serif;font-weight:900;font-size:0.95rem;letter-spacing:0.5px;">🎬 VIDEO DE OBRA</div>' +
+            '<button id="_vidBtnCerrar" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:8px;padding:6px 14px;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;min-height:36px;">✕ Cerrar</button>' +
+          '</div>' +
+          // Botones acción
+          '<div style="display:flex;gap:8px;margin-bottom:6px;">' +
+            '<button id="_vidBtnGrabar" style="flex:1;padding:10px 4px;border-radius:9px;border:none;background:linear-gradient(135deg,#6a1b9a,#4a148c);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 3px 12px rgba(106,27,154,0.5);min-height:42px;">🔴 Grabar Cámara</button>' +
+            '<button id="_vidBtnDetener" style="flex:1;padding:10px 4px;border-radius:9px;border:none;background:linear-gradient(135deg,#b71c1c,#7f0000);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:none;box-shadow:0 3px 12px rgba(183,28,28,0.5);min-height:42px;">⏹ Detener</button>' +
+            '<button id="_vidBtnCargar" style="flex:1;padding:10px 4px;border-radius:9px;border:none;background:linear-gradient(135deg,#37474f,#263238);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;min-height:42px;">📂 Cargar Video</button>' +
+          '</div>' +
+          // Estado
+          '<div id="_vidEstado" style="text-align:center;font-family:Montserrat,sans-serif;font-size:11px;color:#ce93d8;min-height:16px;margin-bottom:5px;"></div>' +
+          // Área de video
+          '<div style="position:relative;background:#000;border-radius:10px;overflow:hidden;width:100%;margin-bottom:6px;" id="_vidArea">' +
+            '<div style="width:100%;padding-top:56.25%;position:relative;">' +
+              '<video id="_vidPreview" autoplay muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;"></video>' +
+              '<video id="_vidPlayer" playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;background:#000;"></video>' +
+              '<div id="_vidBadge" style="display:none;position:absolute;top:8px;left:8px;background:rgba(183,28,28,0.88);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:10px;letter-spacing:1px;padding:3px 9px;border-radius:20px;z-index:2;">● REC</div>' +
+              '<div id="_vidBadgeVideo" style="display:none;position:absolute;top:8px;left:8px;background:rgba(106,27,154,0.88);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:10px;letter-spacing:1px;padding:3px 9px;border-radius:20px;z-index:2;">🎬 VIDEO</div>' +
+            '</div>' +
+          '</div>' +
+          // ── CONTROLES EN UNA SOLA FILA ──
+          '<div id="_vidControles" style="display:none;margin-bottom:8px;">' +
+            '<div style="display:flex;gap:5px;align-items:center;">' +
+              '<button id="_vidPlay" style="flex:0 0 42px;height:42px;border-radius:8px;border:none;background:rgba(255,255,255,0.13);color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;">▶</button>' +
+              '<button id="_vidRew"  style="flex:0 0 42px;height:42px;border-radius:8px;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;">⏪</button>' +
+              '<button id="_vidFfw"  style="flex:0 0 42px;height:42px;border-radius:8px;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;">⏩</button>' +
+              '<button id="_vidCapt" style="flex:1;height:42px;border-radius:8px;border:none;background:linear-gradient(135deg,#e65100,#bf360c);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;cursor:pointer;letter-spacing:0.3px;box-shadow:0 2px 8px rgba(230,81,0,0.4);">📸 Capturar Frame</button>' +
+              '<div id="_vidCapInfo" style="flex:0 0 auto;font-family:Montserrat,sans-serif;font-size:10px;color:#aaa;white-space:nowrap;text-align:right;min-width:50px;">0/<span id="_vidCapMax">4</span></div>' +
+            '</div>' +
+          '</div>' +
+          // Galería capturas
+          '<div id="_vidCapturas" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;"></div>' +
+          // Botón aplicar
+          '<button id="_vidBtnAplicar" style="width:100%;padding:12px;border-radius:9px;border:none;background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;display:none;box-shadow:0 3px 12px rgba(46,125,50,0.4);">✅ Aplicar capturas como fotos de la observación</button>' +
+        '</div>';
+
+      document.body.appendChild(ov);
+
+      var preview    = document.getElementById('_vidPreview');
+      var player     = document.getElementById('_vidPlayer');
+      var badge      = document.getElementById('_vidBadge');
+      var badgeVid   = document.getElementById('_vidBadgeVideo');
+      var estado     = document.getElementById('_vidEstado');
+      var controlesDiv = document.getElementById('_vidControles');
+      var captDiv    = document.getElementById('_vidCapturas');
+      var capInfo    = document.getElementById('_vidCapInfo');
+      var capMaxEl   = document.getElementById('_vidCapMax');
+      var btnPlay    = document.getElementById('_vidPlay');
+      var btnRew     = document.getElementById('_vidRew');
+      var btnFfw     = document.getElementById('_vidFfw');
+      var btnCapt    = document.getElementById('_vidCapt');
+      var btnAplicar = document.getElementById('_vidBtnAplicar');
+      var btnGrabar  = document.getElementById('_vidBtnGrabar');
+      var btnDetener = document.getElementById('_vidBtnDetener');
+      var btnCargar  = document.getElementById('_vidBtnCargar');
+      var btnCerrar  = document.getElementById('_vidBtnCerrar');
+
+      // Cuota capturas
+      var maxCapturas = contexto === 'obs' ? (4 - fotosActuales.length) : 30;
+      if(contexto === 'obs' && maxCapturas <= 0){
+        estado.innerText = '⚠️ Ya tienes 4 fotos. Elimina alguna primero.';
+        maxCapturas = 0;
+      }
+      capMaxEl.innerText = contexto === 'obs' ? maxCapturas : '∞';
+
+      var capturas      = [];
+      var mediaRecorder = null;
+      var chunks        = [];
+      var stream        = null;
+      var videoBlob     = null;
+      var videoMime     = '';
+      var timerInterval = null;
+      var recSec        = 0;
+      var _estaGrabando = false;
+
+      // ── Cerrar ──
+      function cerrar(){
+        if(stream){ stream.getTracks().forEach(function(t){t.stop();}); stream = null; }
+        clearInterval(timerInterval);
+        // NO revoke player.src aquí — el blob se necesita en _videoActualObs
+        try{ document.body.removeChild(ov); } catch(e){}
+      }
+
+      // ── Render capturas ──
+      function actualizarCapturas(){
+        captDiv.innerHTML = '';
+        capturas.forEach(function(cu, ci){
+          var wrap = document.createElement('div');
+          wrap.style.cssText = 'position:relative;width:calc(50% - 3px);';
+          var img = document.createElement('img');
+          img.src = cu;
+          img.style.cssText = 'width:100%;border-radius:7px;border:2px solid rgba(230,81,0,0.6);display:block;cursor:pointer;';
+          // Zoom en captura
+          img.addEventListener('click', function(){
+            var zz=document.createElement('div');
+            zz.style.cssText='position:fixed;inset:0;z-index:200000;background:rgba(0,0,0,0.94);display:flex;align-items:center;justify-content:center;';
+            var zi=document.createElement('img');
+            zi.src=cu; zi.style.cssText='max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;';
+            zz.appendChild(zi);
+            zz.addEventListener('click',function(){ document.body.removeChild(zz); });
+            document.body.appendChild(zz);
+          });
+          var del = document.createElement('button');
+          del.innerText = '✕';
+          del.style.cssText = 'position:absolute;top:3px;right:3px;background:rgba(183,28,28,0.85);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:11px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;';
+          (function(idx){ del.onclick = function(e){ e.stopPropagation(); capturas.splice(idx,1); actualizarCapturas(); actualizarCapInfo(); }; })(ci);
+          wrap.appendChild(img); wrap.appendChild(del);
+          captDiv.appendChild(wrap);
+        });
+        btnAplicar.style.display = capturas.length > 0 ? 'block' : 'none';
+      }
+
+      function actualizarCapInfo(){
+        capInfo.innerHTML = capturas.length + '/<span id="_vidCapMax">' + (contexto==='obs' ? maxCapturas : '∞') + '</span>';
+      }
+
+      // ── Mostrar player después de grabar/cargar ──
+      function _mostrarPlayer(blob, mime, nombre){
+        videoBlob = blob; videoMime = mime;
+        var url = URL.createObjectURL(blob);
+        player.src = url;
+        player.style.display = 'block';
+        preview.style.display = 'none';
+        badge.style.display = 'none';
+        badgeVid.style.display = 'block';
+        controlesDiv.style.display = 'block';
+        player.load();
+        // Autoplay desde el inicio
+        player.currentTime = 0;
+        estado.innerText = nombre
+          ? '✅ ' + nombre + ' · ' + _fmtBytes(blob.size)
+          : '✅ Video listo · ' + _fmtBytes(blob.size);
+      }
+
+      // ── GRABAR ──
+      btnGrabar.addEventListener('click', function(){
+        if(_estaGrabando) return;
+        var mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
+          ? 'video/mp4'
+          : MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm';
+        navigator.mediaDevices.getUserMedia({
+          video:{ facingMode:'environment', width:{ideal:1920}, height:{ideal:1080} },
+          audio:true
+        }).then(function(str){
+          stream = str;
+          preview.srcObject = str;
+          preview.style.display = 'block';
+          player.style.display  = 'none';
+          badge.style.display   = 'block';
+          badgeVid.style.display = 'none';
+          controlesDiv.style.display = 'none';
+          btnGrabar.style.display  = 'none';
+          btnDetener.style.display = 'block';
+          btnCargar.style.display  = 'none';
+          chunks = []; recSec = 0; _estaGrabando = true;
+          videoBlob = null;
+          mediaRecorder = new MediaRecorder(str, {mimeType: mimeType.split(';')[0]});
+          videoMime = mimeType.split(';')[0];
+          mediaRecorder.ondataavailable = function(e){ if(e.data && e.data.size>0) chunks.push(e.data); };
+          mediaRecorder.onstop = function(){
+            _estaGrabando = false;
+            var blob = new Blob(chunks, {type: videoMime});
+            btnGrabar.style.display  = 'block';
+            btnDetener.style.display = 'none';
+            btnCargar.style.display  = 'block';
+            clearInterval(timerInterval);
+            _mostrarPlayer(blob, videoMime, 'Video grabado: ' + _fmtSeg(recSec));
+          };
+          mediaRecorder.start(200); // chunk cada 200ms
+          timerInterval = setInterval(function(){
+            recSec++;
+            estado.innerText = '🔴 Grabando: ' + _fmtSeg(recSec);
+          }, 1000);
+        }).catch(function(err){
+          alert('⚠️ No se pudo acceder a la cámara: ' + (err.message || err));
+        });
+      });
+
+      btnDetener.addEventListener('click', function(){
+        if(mediaRecorder && mediaRecorder.state !== 'inactive'){ mediaRecorder.stop(); }
+        if(stream){ stream.getTracks().forEach(function(t){t.stop();}); stream = null; }
+        clearInterval(timerInterval);
+      });
+
+      // ── CARGAR desde galería ──
+      var fileInput = document.createElement('input');
+      fileInput.type = 'file'; fileInput.accept = 'video/*'; fileInput.style.display = 'none';
+      ov.appendChild(fileInput);
+      btnCargar.addEventListener('click', function(){ fileInput.click(); });
+      fileInput.addEventListener('change', function(){
+        var f = fileInput.files[0]; if(!f) return;
+        _mostrarPlayer(f, f.type || 'video/mp4', f.name);
+      });
+
+      // ── CONTROLES REPRODUCTOR ──
+      btnPlay.addEventListener('click', function(){
+        if(!player.src) return;
+        if(player.paused){ player.play(); btnPlay.innerHTML='⏸'; }
+        else { player.pause(); btnPlay.innerHTML='▶'; }
+      });
+      player.addEventListener('ended', function(){ btnPlay.innerHTML='▶'; });
+      player.addEventListener('play',  function(){ btnPlay.innerHTML='⏸'; });
+      player.addEventListener('pause', function(){ btnPlay.innerHTML='▶'; });
+      btnRew.addEventListener('click', function(){ if(player.src) player.currentTime = Math.max(0, player.currentTime - 5); });
+      btnFfw.addEventListener('click', function(){ if(player.src) player.currentTime = Math.min(player.duration||99999, player.currentTime + 5); });
+
+      // ── CAPTURAR FRAME SIN PAUSAR ──
+      btnCapt.addEventListener('click', function(){
+        if(!player.src && !videoBlob){ alert('Primero graba o carga un video'); return; }
+        var limit = contexto === 'obs' ? maxCapturas : 30;
+        if(capturas.length >= limit){
+          alert('Máximo ' + limit + ' captura(s)' + (contexto==='obs' ? ' (cuota de esta observación)' : ''));
+          return;
+        }
+
+        // Override de proyecto para bitácora
+        var _ovProy = (contexto==='bit')
+          ? (document.getElementById('bitacoraProyecto') ? document.getElementById('bitacoraProyecto').value : null)
+          : null;
+
+        // Capturar el canvas AHORA (sin pausar) — el frame queda fijo en rawDataUrl
+        var _cv = document.createElement('canvas');
+        _cv.width  = player.videoWidth  || 1280;
+        _cv.height = player.videoHeight || 720;
+        _cv.getContext('2d').drawImage(player, 0, 0, _cv.width, _cv.height);
+        var _rawFrame = _cv.toDataURL('image/jpeg', 0.92);
+        _cv.width = 1; _cv.height = 1;
+
+        // Flash visual inmediato
+        var fl = document.getElementById('_vidArea');
+        if(fl){ fl.style.outline='3px solid #e65100'; setTimeout(function(){fl.style.outline='none';},200); }
+
+        // Función que aplica estampa con las coords obtenidas
+        function _aplicarConGPS(posGPS){
+          aplicarEstampa(_rawFrame, posGPS, function(dataUrl){
+            capturas.push(dataUrl);
+            actualizarCapturas();
+            actualizarCapInfo();
+          }, _ovProy);
+        }
+
+        // Igual que manejarFoto: stampaConfig activa → sin GPS extra; geolocation → pedir coords
+        if(typeof _stampaConfig !== 'undefined' && _stampaConfig.activo){
+          _aplicarConGPS(null); // aplicarEstampa ya usa _stampaConfig internamente
+        } else if(navigator.geolocation){
+          navigator.geolocation.getCurrentPosition(
+            function(pos){ _aplicarConGPS(pos); },
+            function(){
+              // Fallback: usar coordsProyecto si existe
+              var _fbGPS = null;
+              if(typeof coordsProyecto !== 'undefined' && coordsProyecto && coordsProyecto.indexOf(',')>0){
+                var _cps = coordsProyecto.split(',');
+                if(_cps.length>=2) _fbGPS = {coords:{latitude:parseFloat(_cps[0]), longitude:parseFloat(_cps[1])}};
+              }
+              _aplicarConGPS(_fbGPS);
+            },
+            {timeout:6000, enableHighAccuracy:true}
+          );
+        } else {
+          _aplicarConGPS(null);
+        }
+      });
+
+      // ── APLICAR capturas al contexto ──
+      btnAplicar.addEventListener('click', function(){
+        if(capturas.length === 0){ alert('No hay capturas'); return; }
+        var ext = (videoMime||'').indexOf('mp4') !== -1 ? 'mp4' : 'webm';
+        var videoInfo = {
+          blob: videoBlob,
+          mimeType: videoMime,
+          ext: ext,
+          capturas: capturas.slice(),
+          thumbnail: capturas[0]
+        };
+
+        if(contexto === 'obs'){
+          var disponibles = 4 - fotosActuales.length;
+          var aAgregar = capturas.slice(0, Math.max(0, disponibles));
+          if(aAgregar.length === 0){ alert('No hay espacio para más fotos (máx. 4)'); return; }
+
+          function _aplicarCapturasObs(posGPS){
+            aAgregar.forEach(function(c){
+              fotosActuales.push(c);
+              fotosActualesOriginales.push({dataUrl:c, posGPS:posGPS, tsSnapshot:Date.now(), esVideoCaptura:true});
+            });
+            window._videoActualObs = videoInfo;
+            actualizarPreviewFotos();
+            document.getElementById('labelCantFotos').innerText = fotosActuales.length + ' / 4 fotos';
+            estado.innerText = '✅ ' + aAgregar.length + ' captura(s) agregadas. ¡Video guardado!';
+            setTimeout(cerrar, 700);
+          }
+
+          if(_stampaConfig && _stampaConfig.activo){
+            // Stampa usa coords propias
+            var _posFromStampa = (_stampaConfig.lat) ? {coords:{latitude:_stampaConfig.lat, longitude:_stampaConfig.lng}} : null;
+            _aplicarCapturasObs(_posFromStampa);
+          } else if(navigator.geolocation){
+            estado.innerText = '📡 Obteniendo GPS...';
+            navigator.geolocation.getCurrentPosition(
+              function(pos){ _aplicarCapturasObs(pos); },
+              function(){    _aplicarCapturasObs(null); },
+              {timeout:8000, enableHighAccuracy:true}
+            );
+          } else {
+            _aplicarCapturasObs(null);
+          }
+        } else {
+          // Bitácora — pedir GPS igual que fotos normales
+          var _bArr2 = window._bitacoraFotos;
+          if(!_bArr2){ alert('Error: módulo bitácora no disponible.'); return; }
+
+          function _aplicarCapturasBit(posGPS){
+            var _bitCoords = '';
+            if(posGPS && posGPS.coords){
+              _bitCoords = posGPS.coords.latitude.toFixed(5)+','+posGPS.coords.longitude.toFixed(5);
+            } else if(typeof _stampaConfig !== 'undefined' && _stampaConfig.activo && _stampaConfig.lat){
+              _bitCoords = _stampaConfig.lat + ',' + _stampaConfig.lng;
+            } else if(typeof coordsProyecto !== 'undefined' && coordsProyecto && coordsProyecto.indexOf(',')>0){
+              _bitCoords = coordsProyecto;
+            }
+            var ts = new Date().toLocaleString('es-CO');
+            capturas.forEach(function(c){
+              _bArr2.push({desc:'🎬 Captura de video · '+ts, dataUrl:c, original:c, coords:_bitCoords});
+            });
+            if(!window._videosBitacora) window._videosBitacora = [];
+            window._videosBitacora.push(videoInfo);
+            if(window._renderBitacoraPreview) window._renderBitacoraPreview();
+            estado.innerText = '✅ ' + capturas.length + ' captura(s) agregadas a la bitácora.';
+            setTimeout(cerrar, 700);
+          }
+
+          if(typeof _stampaConfig !== 'undefined' && _stampaConfig.activo){
+            _aplicarCapturasBit(null);
+          } else if(navigator.geolocation){
+            estado.innerText = '📡 Obteniendo GPS...';
+            navigator.geolocation.getCurrentPosition(
+              function(pos){ _aplicarCapturasBit(pos); },
+              function(){    _aplicarCapturasBit(null); },
+              {timeout:8000, enableHighAccuracy:true}
+            );
+          } else {
+            _aplicarCapturasBit(null);
+          }
+        }
+      });
+
+      btnCerrar.addEventListener('click', cerrar);
+      ov.addEventListener('click', function(e){ if(e.target === ov) cerrar(); });
+    };
+
+    // ── Abrir video player directo (desde input galería) ────────────────
+    window._abrirVideoPlayer = function(file, contexto){
+      window._abrirGrabarVideo(contexto);
+      setTimeout(function(){
+        var player  = document.getElementById('_vidPlayer');
+        var preview = document.getElementById('_vidPreview');
+        var badgeVid = document.getElementById('_vidBadgeVideo');
+        var controlesDiv = document.getElementById('_vidControles');
+        var estado = document.getElementById('_vidEstado');
+        if(!player) return;
+        var url = URL.createObjectURL(file);
+        player.src = url;
+        player.style.display = 'block';
+        if(preview) preview.style.display = 'none';
+        if(badgeVid) badgeVid.style.display = 'block';
+        if(controlesDiv) controlesDiv.style.display = 'block';
+        if(estado) estado.innerText = '📂 ' + file.name + ' (' + _fmtBytes(file.size) + ')';
+        // Guardar ref al blob para poder capturar y adjuntar al ZIP
+        // El player src es un objectURL; no podemos recuperar el File después — guardar ref
+        player._sourceFile = file;
+        // patch: cuando se apliquen capturas, usar file como blob
+        var btnAplic = document.getElementById('_vidBtnAplicar');
+        if(btnAplic){
+          // Flag para que btnAplicar use el file como blob
+          btnAplic.setAttribute('data-file-mode','1');
+        }
+        // Guardar videoBlob accessible — parcheamos el closure indirectamente
+        // vía un atributo en el overlay
+        var ov = document.getElementById('_videoModalOverlay');
+        if(ov) ov._fileRef = file;
+      }, 80);
+    };
+
+    // Handlers de input file externos
+    (function(){
+      var vinputObs = document.getElementById('videoGaleriaInputObs');
+      if(vinputObs){
+        vinputObs.addEventListener('change', function(){
+          var f = vinputObs.files[0]; if(!f) return;
+          vinputObs.value = '';
+          window._abrirGrabarVideo('obs');
+          // Inyectar archivo después de que el modal esté listo
+          setTimeout(function(){
+            var ov = document.getElementById('_videoModalOverlay');
+            if(ov) ov._fileRef = f;
+            var player  = document.getElementById('_vidPlayer');
+            var preview = document.getElementById('_vidPreview');
+            var badgeVid = document.getElementById('_vidBadgeVideo');
+            var controlesDiv = document.getElementById('_vidControles');
+            var estado = document.getElementById('_vidEstado');
+            if(!player) return;
+            player.src = URL.createObjectURL(f);
+            player.style.display = 'block';
+            if(preview) preview.style.display = 'none';
+            if(badgeVid) badgeVid.style.display = 'block';
+            if(controlesDiv) controlesDiv.style.display = 'block';
+            if(estado) estado.innerText = '📂 ' + f.name + ' (' + _fmtBytes(f.size) + ')';
+          }, 80);
+        });
+      }
+      var vinputBit = document.getElementById('bitacoraVideoGalInput');
+      if(vinputBit){
+        vinputBit.addEventListener('change', function(){
+          var f = vinputBit.files[0]; if(!f) return;
+          vinputBit.value = '';
+          window._abrirVideoPlayer(f, 'bit');
+        });
+      }
+    })();
+
+    // ── ZIP: adjuntar videos ──────────────────────────────────────────────
+    // Se llama desde exportarZIP después de generar las fotos
+    window._adjuntarVideosAlZip = function(zip){
+      if(!zip) return Promise.resolve();
+      var promises = [];
+      var carpetaVideos = zip.folder('videos');
+
+      // Videos de observaciones
+      registros.forEach(function(r, ri){
+        if(r._video && r._video.blob){
+          var obsNum = String(ri+1).padStart(2,'0');
+          var ext = r._video.ext || 'mp4';
+          var fname = 'obs'+obsNum+'_video.'+ext;
+          var blob = r._video.blob;
+          // Asegurar que sea un Blob real (podría ser File)
+          var p;
+          if(blob instanceof Blob){
+            p = blob.arrayBuffer().then(function(buf){
+              carpetaVideos.file(fname, buf);
+            }).catch(function(e){ console.warn('Video obs'+obsNum+' error:', e); });
+          } else {
+            p = Promise.resolve();
+          }
+          promises.push(p);
+        }
+      });
+
+      // Videos de bitácora
+      if(window._videosBitacora && window._videosBitacora.length > 0){
+        window._videosBitacora.forEach(function(v, vi){
+          if(v && v.blob instanceof Blob){
+            var ext = v.ext || 'mp4';
+            var fname = 'bitacora_video'+String(vi+1).padStart(2,'0')+'.'+ext;
+            var p = v.blob.arrayBuffer().then(function(buf){
+              carpetaVideos.file(fname, buf);
+            }).catch(function(e){ console.warn('Video bitacora'+vi+' error:', e); });
+            promises.push(p);
+          }
+        });
+      }
+
+      return Promise.all(promises);
+    };
+
+    // ── Cuando se guarda una observación, transferir video temporal al registro ──
+    // Esto se hookea en btnAgregar después del registros.push
+    var _origBtnAgregar = document.getElementById('btnAgregar');
+    if(_origBtnAgregar){
+      _origBtnAgregar.addEventListener('click', function(){
+        // El push ya ocurrió si no hubo error; transferir video al último registro
+        if(window._videoActualObs && registros.length > 0){
+          registros[registros.length-1]._video = window._videoActualObs;
+          window._videoActualObs = null;
+        }
+      });
+    }
+
+    // ── Galería 3D: soporte de videos ────────────────────────────────────
+    // La función _abrirGaleriaGlobal ya incluye videos y bitácora (definida en el IIFE de galería)
+    // Solo se expone _mostrarGaleria3DConVideo para zoom de video en overlay:
+
+    // Versión extendida del motor galería que soporta video en zoom
+    window._mostrarGaleria3DConVideo = function(items, startIdx, canSenal){
+      // Reutilizamos _mostrarGaleria3D si no hay videos
+      var hayVideo = items.some(function(it){ return it.esVideo; });
+      if(!hayVideo){ return window._mostrarGaleria3DOriginal(items, startIdx, canSenal); }
+      // Con videos: igual que original pero el zoom abre el reproductor
+      window._galeria3DVideoItems = items;
+      window._galeria3DVideoZoom = function(itemIdx){
+        var item = items[itemIdx];
+        if(!item.esVideo){
+          // Usar zoom normal (reutilizar lógica original)
+          window._galeria3DZoomOriginal && window._galeria3DZoomOriginal(itemIdx);
+          return;
+        }
+        // Abrir reproductor de video en overlay
+        var zov = document.createElement('div');
+        zov.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,0.97);'+
+          'display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;';
+        var title = document.createElement('div');
+        title.style.cssText = 'color:#ce93d8;font-family:Montserrat,sans-serif;font-weight:900;font-size:13px;margin-bottom:8px;text-align:center;';
+        title.innerText = '🎬  ' + item.label + '  ·  ' + item.sub;
+        zov.appendChild(title);
+        var vid = document.createElement('video');
+        vid.src = URL.createObjectURL(item.videoRef.blob);
+        vid.controls = true;
+        vid.style.cssText = 'width:100%;max-height:calc(100vh - 140px);border-radius:10px;background:#000;box-shadow:0 0 40px rgba(106,27,154,0.5);';
+        zov.appendChild(vid);
+        var zClose = document.createElement('button');
+        zClose.innerHTML = '✕ Cerrar video';
+        zClose.style.cssText = 'margin-top:10px;padding:10px 24px;border-radius:9px;border:1.5px solid rgba(255,255,255,.2);'+
+          'background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;min-height:44px;';
+        zClose.onclick = function(){ URL.revokeObjectURL(vid.src); document.body.removeChild(zov); };
+        zov.appendChild(zClose);
+        zov.addEventListener('click', function(e){ if(e.target===zov){ URL.revokeObjectURL(vid.src); document.body.removeChild(zov); } });
+        document.body.appendChild(zov);
+        vid.play();
+      };
+      window._mostrarGaleria3DOriginal(items, startIdx, canSenal);
+    };
+
+    // ── Utilidades ────────────────────────────────────────────────────────
+    function _fmtSeg(s){ var m=Math.floor(s/60),ss=s%60; return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0'); }
+    function _fmtBytes(b){ if(b>1048576) return (b/1048576).toFixed(1)+' MB'; return (b/1024).toFixed(0)+' KB'; }
+
+  })();
+  // Helper global para renderCarrusel
+  window._fmtBytesObs = function(b){ if(!b) return ''; if(b>1048576) return (b/1048576).toFixed(1)+' MB'; return (b/1024).toFixed(0)+' KB'; };
+  // Reproducir video de una observación desde la tarjeta
+  window._reproducirVideoObs = function(rIdx){
+    var r = registros[rIdx]; if(!r || !r._video || !r._video.blob) return;
+    var zov=document.createElement('div');
+    zov.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,0.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;';
+    var title=document.createElement('div');
+    title.style.cssText='color:#ce93d8;font-family:Montserrat,sans-serif;font-weight:900;font-size:13px;margin-bottom:8px;text-align:center;letter-spacing:0.5px;';
+    title.innerText='🎬 Video — Obs. '+(rIdx+1)+' · '+(r.disciplina||'')+(r.lugar?' – '+r.lugar:'');
+    zov.appendChild(title);
+    var vid=document.createElement('video');
+    vid.src=URL.createObjectURL(r._video.blob); vid.controls=true;
+    vid.style.cssText='width:100%;max-height:calc(100vh - 140px);border-radius:10px;background:#000;box-shadow:0 0 40px rgba(106,27,154,0.5);';
+    zov.appendChild(vid);
+    var btnC=document.createElement('button');
+    btnC.innerHTML='✕ Cerrar video';
+    btnC.style.cssText='margin-top:10px;padding:10px 24px;border-radius:9px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;cursor:pointer;min-height:44px;';
+    btnC.onclick=function(){ URL.revokeObjectURL(vid.src); document.body.removeChild(zov); };
+    zov.appendChild(btnC);
+    zov.addEventListener('click',function(e){ if(e.target===zov){ URL.revokeObjectURL(vid.src); document.body.removeChild(zov); } });
+    document.body.appendChild(zov); vid.play();
+  };
   // ===== TRANSCRIPCIÓN POR VOZ =====
   (function() {
     var btnMic    = document.getElementById('btnMic');
