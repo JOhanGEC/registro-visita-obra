@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Visita Técnica de Obra v6.0</title>
+<title>Visita Técnica de Obra v7.0</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Open+Sans:wght@400;600&family=Bebas+Neue&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{ --rojo:#c62828; --rojo-oscuro:#a31515; --rojo-sutil:rgba(198,40,40,0.07); --gris:#757575; --fondo:#f0f0f0; }
 * { box-sizing:border-box; }
 body { font-family:'Open Sans',Arial,sans-serif; background:var(--fondo); margin:0; padding:20px; min-height:100vh; transition:background 0.5s ease; }
-body.modo-login { background:#faf7f4; padding:0; }
+body.modo-login { background:#9a1515; padding:0; }
 body.modo-app   { background:#f0f0f0; }
 
 /* === FONDO GEOMÉTRICO SIEMPRE VISIBLE === */
@@ -19,7 +19,7 @@ body.modo-login .geo-bg { opacity:0; }
 body.modo-app   .geo-bg { opacity:1; }
 
 /* ====================================================
-   LOGIN — FONDO CLARO · CONSTELACIONES ROJAS · v5
+   LOGIN — FONDO ROJO INSTITUCIONAL · CONSTELACIONES · v7
    ==================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
 
@@ -36,13 +36,13 @@ body.modo-app   .geo-bg { opacity:1; }
 /* ── FONDO: crema cálido ── */
 #loginBg {
   position:absolute; inset:0; z-index:0;
-  background: linear-gradient(160deg, #fdfaf6 0%, #f9f4ee 45%, #f5ede3 100%);
+  background: linear-gradient(160deg, #b71c1c 0%, #9a1515 45%, #6d0d0d 100%);
 }
 #loginBg::before {
   content:''; position:absolute; inset:0;
   background-image:
-    linear-gradient(rgba(198,40,40,0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(198,40,40,0.055) 1px, transparent 1px);
+    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, black 20%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, black 20%, transparent 75%);
@@ -51,8 +51,8 @@ body.modo-app   .geo-bg { opacity:1; }
 #loginBg::after {
   content:''; position:absolute; inset:0; z-index:1;
   background:
-    radial-gradient(ellipse 65% 45% at 15% 5%, rgba(198,40,40,0.07) 0%, transparent 60%),
-    radial-gradient(ellipse 55% 55% at 88% 92%, rgba(198,40,40,0.05) 0%, transparent 55%);
+    radial-gradient(ellipse 65% 45% at 15% 5%, rgba(255,120,100,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 55% at 88% 92%, rgba(40,0,0,0.35) 0%, transparent 55%);
 }
 
 /* ── CANVAS PARTÍCULAS (no usado) ── */
@@ -76,10 +76,10 @@ body.modo-app   .geo-bg { opacity:1; }
   font-family:'Orbitron', sans-serif;
   font-size: clamp(1.6rem, 7vw, 2.8rem);
   font-weight:900; letter-spacing:1px; line-height:1.05;
-  color:#1a0806;
-  text-shadow: 0 2px 8px rgba(198,40,40,0.15);
+  color:#ffffff;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.25);
 }
-.lft-main span { color:#c62828; }
+.lft-main span { color:#ffcdc7; }
 .lft-sub {
   font-family:'Space Grotesk', sans-serif; font-weight:600;
   font-size: clamp(0.55rem, 2.5vw, 0.72rem);
@@ -88,7 +88,7 @@ body.modo-app   .geo-bg { opacity:1; }
 }
 .lft-bar {
   width:36px; height:3px; margin:10px 0 0;
-  background:linear-gradient(90deg,#c62828,transparent);
+  background:linear-gradient(90deg,#ffffff,transparent);
   border-radius:2px;
   animation: barIn 0.9s cubic-bezier(0.16,1,0.3,1) 0.5s both;
 }
@@ -257,11 +257,11 @@ body.modo-app   .geo-bg { opacity:1; }
 /* ── BADGE VERSIÓN ── */
 #loginVersionBadge {
   position:absolute; top:16px; right:16px; z-index:20;
-  background:rgba(198,40,40,0.09);
-  color:rgba(198,40,40,0.85); font-family:'Orbitron',sans-serif;
+  background:rgba(255,255,255,0.14);
+  color:#ffffff; font-family:'Orbitron',sans-serif;
   font-weight:700; font-size:8px; letter-spacing:1.5px;
   padding:4px 10px; border-radius:20px;
-  border:1px solid rgba(198,40,40,0.22);
+  border:1px solid rgba(255,255,255,0.35);
   text-transform:uppercase;
   animation: fadeIn 1s 1.2s both;
 }
@@ -536,17 +536,6 @@ button:active { transform:translateY(0); }
 </head>
 <body>
 
-<!-- ===== PANTALLA BLOQUEO PC ===== -->
-<div id="pcLockScreen">
-  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-    <rect x="10" y="20" width="28" height="22" rx="3" stroke="#c62828" stroke-width="2.5" fill="none"/>
-    <path d="M16 20V14a8 8 0 0116 0v6" stroke="#c62828" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-    <circle cx="24" cy="31" r="3" fill="#c62828"/>
-    <line x1="24" y1="34" x2="24" y2="38" stroke="#c62828" stroke-width="2" stroke-linecap="round"/>
-  </svg>
-  <div class="lock-msg">Acceso restringido</div>
-</div>
-
 <!-- FONDO GEOMÉTRICO CANVAS (siempre activo) -->
 <div class="geo-bg"><canvas id="geoCanvas"></canvas></div>
 
@@ -563,7 +552,7 @@ button:active { transform:translateY(0); }
 
   <!-- Título flotante -->
   <div id="loginFloatingTitle">
-    <div class="lft-sub" style="letter-spacing:1.8px;color:rgba(130,30,20,0.6);margin-bottom:8px;font-size:clamp(0.52rem,2.2vw,0.66rem);display:inline-block;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,0.5);backdrop-filter:blur(4px);">Secretaría Distrital de Seguridad, Convivencia y Justicia</div>
+    <div class="lft-sub" style="letter-spacing:1.8px;color:rgba(255,255,255,0.9);margin-bottom:8px;font-size:clamp(0.52rem,2.2vw,0.66rem);display:inline-block;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,0.12);backdrop-filter:blur(4px);">Secretaría Distrital de Seguridad, Convivencia y Justicia</div>
     <div class="lft-main">REGISTRO</div>
     <div class="lft-main"><span>VISITA</span> TÉCNICA</div>
     <div class="lft-bar"></div>
@@ -792,7 +781,7 @@ button:active { transform:translateY(0); }
   </div>
 
   <!-- Badge versión -->
-  <div id="loginVersionBadge">v6.0</div>
+  <div id="loginVersionBadge">v7.0</div>
 
   <!-- Panel lateral de login -->
   <div id="loginPanel">
@@ -813,7 +802,7 @@ button:active { transform:translateY(0); }
       </div>
       <!-- Dirección de Bienes -->
       <div style="font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(0.62rem,2.8vw,0.82rem);letter-spacing:3px;color:#1a0806;text-transform:uppercase;line-height:1.1;margin-bottom:2px;">Dirección de Bienes</div>
-      <div style="font-family:'Space Grotesk',sans-serif;font-size:0.52rem;font-weight:400;letter-spacing:1.5px;color:rgba(0,0,0,0.35);text-transform:uppercase;">Sistema de Visita Técnica · v6.0 · 2026</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:0.52rem;font-weight:400;letter-spacing:1.5px;color:rgba(0,0,0,0.35);text-transform:uppercase;">Sistema de Visita Técnica · v7.0 · 2026</div>
     </div>
 
     <!-- Headline -->
@@ -1327,29 +1316,6 @@ button:active { transform:translateY(0); }
 </div>
 
 <script>
-// ===== BLOQUEO PC v3 =====
-(function(){
-  var lockEl = document.getElementById('pcLockScreen');
-  if(!lockEl) return;
-  var esMobile = (
-    /Mobi|Android|iPhone|iPad|iPod|BlackBerry|Windows Phone/i.test(navigator.userAgent) ||
-    (typeof window.ontouchstart !== 'undefined' && navigator.maxTouchPoints > 0)
-  );
-  if(esMobile){ lockEl.style.display='none'; return; }
-  lockEl.classList.add('visible');
-  document.body.style.overflow='hidden';
-  function desbloquear(){
-    lockEl.classList.remove('visible');
-    lockEl.style.display='none';
-    document.body.style.overflow='';
-  }
-  document.addEventListener('keydown', function(e){
-    if(e.ctrlKey && !e.shiftKey && !e.altKey && (e.key==='m'||e.key==='M')){
-      e.preventDefault(); desbloquear();
-    }
-  }, true);
-})();
-// v3.0 — PC lock activo: Ctrl+M para desbloquear en PC
 
 // === FONDO GEOMÉTRICO CANVAS (tetraedros / polígonos en rojo sutil) ===
 (function() {
@@ -1641,8 +1607,8 @@ document.addEventListener("DOMContentLoaded", function() {
     if(!canvas) return;
     var ctx = canvas.getContext('2d');
     var W, H, stars=[];
-    var STAR_COUNT = 80;
-    var EDGE_DIST = 115;
+    var STAR_COUNT = 110;
+    var EDGE_DIST = 130;
 
     function resize(){
       W = canvas.width  = window.innerWidth;
@@ -1653,11 +1619,11 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // Paleta roja + ocre para fondo claro
     var paleta = [
-      {r:198, g:40,  b:40},   // rojo principal
-      {r:163, g:21,  b:21},   // rojo oscuro
-      {r:220, g:80,  b:60},   // salmón-rojo
-      {r:180, g:60,  b:30},   // terracota
-      {r:210, g:100, b:60},   // ocre rojo
+      {r:255, g:255, b:255},
+      {r:255, g:235, b:230},
+      {r:255, g:205, b:195},
+      {r:255, g:245, b:240},
+      {r:255, g:220, b:210}
     ];
 
     function mkStar(){
@@ -1665,9 +1631,9 @@ document.addEventListener("DOMContentLoaded", function() {
       return {
         x: Math.random()*W, y: Math.random()*H,
         r: Math.random()*1.6 + 0.5,
-        vx:(Math.random()-0.5)*0.15,
-        vy:(Math.random()-0.5)*0.15,
-        a: Math.random()*0.45 + 0.15,   // opacidad base: visible pero sutil
+        vx:(Math.random()-0.5)*0.45,
+        vy:(Math.random()-0.5)*0.45,
+        a: Math.random()*0.5 + 0.35,   // opacidad base: visible pero sutil
         tw: Math.random()*Math.PI*2,
         td: (Math.random()-0.5)*0.025,
         cr: c.r, cg: c.g, cb: c.b
@@ -1684,11 +1650,11 @@ document.addEventListener("DOMContentLoaded", function() {
           var dx=stars[i].x-stars[j].x, dy=stars[i].y-stars[j].y;
           var d=Math.sqrt(dx*dx+dy*dy);
           if(d<EDGE_DIST){
-            var alpha=(1-d/EDGE_DIST)*0.14;
+            var alpha=(1-d/EDGE_DIST)*0.35;
             ctx.beginPath();
             ctx.moveTo(stars[i].x,stars[i].y);
             ctx.lineTo(stars[j].x,stars[j].y);
-            ctx.strokeStyle='rgba(198,40,40,'+alpha+')';
+            ctx.strokeStyle='rgba(255,255,255,'+alpha+')';
             ctx.lineWidth=0.8;
             ctx.stroke();
           }
@@ -1724,12 +1690,12 @@ document.addEventListener("DOMContentLoaded", function() {
       // Estrella de acento más grande
       var ax=W*0.78, ay=H*0.22;
       var ag = ctx.createRadialGradient(ax,ay,0,ax,ay,10);
-      ag.addColorStop(0,'rgba(198,40,40,0.55)');
-      ag.addColorStop(1,'rgba(198,40,40,0)');
+      ag.addColorStop(0,'rgba(255,255,255,0.6)');
+      ag.addColorStop(1,'rgba(255,255,255,0)');
       ctx.beginPath(); ctx.arc(ax,ay,10,0,Math.PI*2);
       ctx.fillStyle=ag; ctx.fill();
       ctx.beginPath(); ctx.arc(ax,ay,2.5,0,Math.PI*2);
-      ctx.fillStyle='rgba(198,40,40,0.75)'; ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.fill();
 
       requestAnimationFrame(draw);
     }
@@ -2400,6 +2366,8 @@ document.addEventListener("DOMContentLoaded", function() {
     var bitAnioInterv = _bitAnioIntervEl ? _bitAnioIntervEl.value : bitAnio;
     var contratoStr = bitNoContrato ? 'No. '+bitNoContrato+' de '+bitAnio : '(sin número)';
     var contratoIntervStr = bitNoContratoInterv ? 'No. '+bitNoContratoInterv+' de '+bitAnioInterv : '';
+    var _bitProyCER = ((document.getElementById('bitacoraProyecto')||{}).value||'');
+    if(!contratoIntervStr && /CER FASE II/i.test(String(_bitProyCER))) contratoIntervStr = 'No. 1905 de 2023';
     var jsPDF = window.jspdf.jsPDF;
     var doc = new jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
     var pw=210, ph=297;
@@ -2455,7 +2423,7 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.setDrawColor(220,220,220); doc.setLineWidth(0.3);
     doc.line(30, 140, 180, 140);
     doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.setTextColor(0,0,0);
-    doc.text('CRNL. GUSTAVO MONROY ACUÑA', pw/2, 149, {align:'center'});
+    doc.text('CRNL. HENRY JAVIER CASTILLO CASALLAS', pw/2, 149, {align:'center'});
     doc.setFont(undefined,'normal'); doc.setFontSize(8);
     doc.text('DIRECTOR DE BIENES', pw/2, 155, {align:'center'});
     doc.setFont(undefined,'bold'); doc.setFontSize(9);
@@ -2474,7 +2442,7 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.setFont(undefined,'bold'); doc.setFontSize(14);
     doc.text(String(now.getFullYear()), pw/2, 264, {align:'center'});
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(150,150,150);
-    doc.text('Bitácora Fotográfica de Visita de Obra — v6.0', pw/2, 271, {align:'center'});
+    doc.text('Bitácora Fotográfica de Visita de Obra — v7.0', pw/2, 271, {align:'center'});
     pieBit(1);
 
     // ═══ PÁG 2 — INTRODUCCIÓN ═══
@@ -2486,7 +2454,7 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.setTextColor(0,0,0); yInt += 18;
 
     var introParrafos = [
-      'El presente registro tiene como finalidad documentar de manera sistemática las condiciones observadas durante la visita técnica de obra realizada al proyecto ' + proyecto + ', en el marco del seguimiento contractual '+contratoStr+' ejercido por la Dirección de Bienes de la Secretaría Distrital de Seguridad, Convivencia y Justicia (SDSCJ).',
+      'El presente registro tiene como finalidad documentar de manera sistemática las condiciones observadas durante la visita técnica de obra realizada al proyecto ' + proyecto + ', en el marco del seguimiento contractual '+(contratoIntervStr ? 'al Contrato de Interventoría '+contratoIntervStr : contratoStr)+' ejercido por la Dirección de Bienes de la Secretaría Distrital de Seguridad, Convivencia y Justicia (SDSCJ).',
       'La bitácora fotográfica constituye un soporte técnico que complementa la supervisión de la ejecución de las obras, permitiendo registrar visualmente el estado de avance de las actividades constructivas, las condiciones de seguridad en el sitio y aquellas situaciones que, por su naturaleza, requieren seguimiento, verificación o pronunciamiento por parte de los actores responsables del proceso.',
       'Las fotografías aquí incluidas fueron capturadas el día ' + soloFechaStr + ' por ' + usuarioActivo + ', en calidad de Contratista de Apoyo a la Supervisión Técnica. Cada imagen incluye el nombre del elemento o situación registrada, junto con el sello de fecha y hora de captura tomado en el momento de la captura.',
       'Se precisa que el presente documento no constituye concepto técnico vinculante, validación ni aprobación formal de las condiciones constructivas observadas. El análisis técnico detallado, el pronunciamiento formal y la verificación de conformidad con los parámetros contractuales y normativos aplicables es competencia exclusiva del interventor contractual, conforme a las obligaciones establecidas en el respectivo contrato.',
@@ -5693,11 +5661,11 @@ document.addEventListener("DOMContentLoaded", function() {
 
     doc.setFontSize(10); doc.setTextColor(0,0,0);
     var contratoLabel = noContrato ? noContrato+'-'+anioContrato : anioContrato;
+    var contratoIntervLabel = noContratoInterv ? noContratoInterv+'-'+anioContratoInterv : (nombreProyecto==='CER FASE II' ? '1905-2023' : contratoLabel);
     var filas2=[
       {k:"Proyecto:",      v:nombreProyecto},
-      {k:"Contrato Constructora:",  v:contratoLabel},
+      {k:"Contrato Interventoría:",  v:contratoIntervLabel},
     ];
-    if(noContratoInterv) filas2.push({k:"Contrato Interventoría:", v:noContratoInterv+'-'+anioContratoInterv});
     filas2 = filas2.concat([
       {k:(numProfs>0?"Profesional 1:":"Profesional:"),  v:formatearUsuario(usuarioActivo)},
     ]);
@@ -5720,7 +5688,7 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.line(30, 130, 180, 130);
 
     doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.setTextColor(0,0,0);
-    doc.text("CRNL. GUSTAVO MONROY ACUÑA", pw/2, 139, {align:'center'});
+    doc.text("CRNL. HENRY JAVIER CASTILLO CASALLAS", pw/2, 139, {align:'center'});
     doc.setFont(undefined,'normal'); doc.setFontSize(8);
     doc.text("DIRECTOR DE BIENES", pw/2, 145, {align:'center'});
 
@@ -5743,7 +5711,7 @@ document.addEventListener("DOMContentLoaded", function() {
     var anioLabel=String(new Date().getFullYear());
     doc.text(anioLabel, pw/2, 264, {align:'center'});
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(150,150,150);
-    doc.text('Sistema de Visita Técnica de Obra — v6.0', pw/2, 271, {align:'center'});
+    doc.text('Sistema de Visita Técnica de Obra — v7.0', pw/2, 271, {align:'center'});
 
     // Otro Profesional ya incluido en filas2 arriba
 
@@ -5819,7 +5787,7 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.text('INTRODUCCIÓN', pw/2, yInt+7.5, {align:'center'});
     doc.setTextColor(0,0,0); yInt += 18;
 
-    var numContratoIntro = noContratoInterv ? noContratoInterv+'-'+anioContratoInterv : (noContrato ? noContrato+'-'+anioContrato : 'XXXX-'+anioContrato);
+    var numContratoIntro = noContratoInterv ? noContratoInterv+'-'+anioContratoInterv : (nombreProyecto==='CER FASE II' ? '1905-2023' : 'XXXX-'+anioContratoInterv);
     var introTexto = [
       'El presente informe consigna las observaciones técnicas evidenciadas durante las visitas de obra realizadas en el marco del seguimiento al proyecto. Estas visitas tienen como finalidad registrar las condiciones constructivas observadas en sitio y documentar aquellas situaciones que, por su naturaleza, resultan atípicas o requieren aclaración por parte de los actores responsables del proceso constructivo.',
       '',
